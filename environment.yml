@@ -1,0 +1,11 @@
+name: 3wj
+channels:
+  - mosaic
+  - morpheme
+  - conda-forge
+  - default
+dependencies:
+  - python =3.9
+  - jupyter
+  - bvpy =1.1
+  - timagetk =3.0
