@@ -327,17 +327,17 @@ def display_lateral_walls_strain(vtx, junction_coord, component, cplate=0.,
 
         if cplate != 0.:
             ax.axvspan(-cplate[-1] - cw/2., -cplate[-1] + cw/2., 
-                       hatch = '/', color=colors['cplate'], alpha=0.4, 
+                       hatch = '/', color=colors['cplate'], alpha=0.1, 
                        label='Cell plate attachment') 
             if len(cplate) == 2:
                 ax.axvspan(-cplate[0] - cw/2., -cplate[0] + cw/2., 
-                        hatch = '/', color=colors['cplate'], alpha=0.4) 
+                        hatch = '/', color=colors['cplate'], alpha=0.1) 
             
         ax.set_xlabel(xlabel, fontsize=22)
         ax.set_ylabel(labels[component], fontsize=22)
         ax.tick_params(axis='x', labelsize=18)
         ax.tick_params(axis='y', labelsize=18)
-        ax.set_ylim(kwargs.get('ylims',plt.ylim))
+        ax.set_ylim(kwargs.get('ylims',plt.ylim()))
         ax.grid(True)
 
         ## fig saving

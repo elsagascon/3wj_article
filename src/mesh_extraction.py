@@ -60,33 +60,33 @@ def image_parameters_extraction(row):
     cellplate_left_end2=cellplate_right_end2=cellplate_left_end3=cellplate_right_end3 = float('nan')
     # - Cortex extraction parameters
     center, radius = row.Circle_coord.split('],')
-    radius = int(radius.replace(')',''))
-    center = [int(e.replace('(','')) for e in center.replace('[','').replace(']','').split(',')]
+    radius = float(radius.replace(')',''))
+    center = [float(e.replace('(','')) for e in center.replace('[','').replace(']','').split(',')]
     # - Crop selection coordinates
     crop_anchor, crop = row.crop.split('],')
-    crop_anchor = [int(e.replace('(','')) for e in crop_anchor.replace('[','').replace(']','').split(',')]
-    crop_width, crop_height = [int(e.replace('(','').replace(')','')) for e in crop.split(',')]
+    crop_anchor = [float(e.replace('(','')) for e in crop_anchor.replace('[','').replace(']','').split(',')]
+    crop_width, crop_height = [float(e.replace('(','').replace(')','')) for e in crop.split(',')]
     
     if isinstance(row.crop2, str) :
         crop_anchor2, crop2 = row.crop2.split('],')
-        crop_anchor2 = [int(e.replace('(','')) for e in crop_anchor2.replace('[','').replace(']','').split(',')]
-        crop_width2, crop_height2 = [int(e.replace('(','').replace(')','')) for e in crop2.split(',')]
+        crop_anchor2 = [float(e.replace('(','')) for e in crop_anchor2.replace('[','').replace(']','').split(',')]
+        crop_width2, crop_height2 = [float(e.replace('(','').replace(')','')) for e in crop2.split(',')]
 
         if isinstance(row.crop3, str) :
             crop_anchor3, crop3 = row.crop3.split('],')
-            chor3 = [int(e.replace('(','')) for e in chor3.replace('[','').replace(']','').split(',')]
-            crop_width3, crop_height3 = [int(e.replace('(','').replace(')','')) for e in crop3.split(',')]
+            chor3 = [float(e.replace('(','')) for e in chor3.replace('[','').replace(']','').split(',')]
+            crop_width3, crop_height3 = [float(e.replace('(','').replace(')','')) for e in crop3.split(',')]
         
     # - Cell plate attachment point prediction
     cplate_l1, cplate_l2, cplate_r1, cplate_r2 = row.cplate.replace('(','').replace(')','').split(',')
-    cellplate_left_end, cellplate_right_end = (int(cplate_l1), int(cplate_l2)), (int(cplate_r1), int(cplate_r2))
+    cellplate_left_end, cellplate_right_end = (float(cplate_l1), float(cplate_l2)), (float(cplate_r1), float(cplate_r2))
     if isinstance(row.cplate2, str) :
         cplate_l1, cplate_l2, cplate_r1, cplate_r2 = row.cplate2.replace('(','').replace(')','').split(',')
-        cellplate_left_end2, cellplate_right_end2 = (int(cplate_l1), int(cplate_l2)), (int(cplate_r1), int(cplate_r2))
+        cellplate_left_end2, cellplate_right_end2 = (float(cplate_l1), float(cplate_l2)), (float(cplate_r1), float(cplate_r2))
 
         if isinstance(row.cplate3, str) :
             cplate_l1, cplate_l2, cplate_r1, cplate_r2 = row.cplate3.replace('(','').replace(')','').split(',')
-            cellplate_left_end3, cellplate_right_end3 = (int(cplate_l1), int(cplate_l2)), (int(cplate_r1), int(cplate_r2))
+            cellplate_left_end3, cellplate_right_end3 = (float(cplate_l1), float(cplate_l2)), (float(cplate_r1), float(cplate_r2))
         
     return (center, radius, crop_anchor, crop_width, crop_height, 
             cellplate_left_end, cellplate_right_end, crop_anchor2, crop_width2, crop_height2,

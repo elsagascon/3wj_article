@@ -9,3 +9,6 @@ dependencies:
   - jupyter
   - bvpy =1.1
   - timagetk =3.0
+  - cellcomplex
+  - timagetk_geometry
+  - openpyxl

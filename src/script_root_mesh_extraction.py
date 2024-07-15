@@ -16,13 +16,12 @@ from matplotlib.patches import Circle, Rectangle, ConnectionPatch
 
 from timagetk import SpatialImage, LabelledImage
 from timagetk.io import imread
+from timagetk.visu.util import get_glasbey
 from cellcomplex.property_topomesh.visualization.matplotlib import mpl_draw_topomesh
 
-from root_mesh_extraction import (img_2d_polygonal_meshing, img_2d_segmentation, 
+from mesh_extraction import (img_2d_polygonal_meshing, img_2d_segmentation, 
                                   crop_selection, cortex_unfolding, _mesh_from_gmsh, 
                                   img_2d_triangular_meshing, image_parameters_extraction)
-from visu_core.matplotlib import glasbey
-
 
 filenames = []
 dirname = '../data/data/segmented_tissues/'
@@ -37,6 +36,7 @@ df = pd.read_excel('../data/data/segmented_tissues/Image_parameters.xlsx',
                    index_col='File')
 Save=True
 filenames = [filenames[0]]
+
 for filename in filenames:
     row = df.loc[f'{filename[len(dirname)+11:]}']
     print(row)
@@ -130,13 +130,14 @@ for filename in filenames:
     
     # Segmented image display 
     seg_img_2d = LabelledImage(seg_img_2d, voxelsize=img_2d.voxelsize)
+    glasbey = get_glasbey(seg_img_2d.labels())
     voxelsize = seg_img_2d.voxelsize
     seg_extent = seg_img_2d.extent
 
     figure = plt.figure(figsize=(20, 20))
     figure.clf()
     figure.gca().imshow(seg_img_2d%256, 
-                        cmap='glasbey',
+                        cmap=glasbey,
                         vmin=0, vmax=255,
                         extent=(-voxelsize[1]/2, seg_extent[1]-voxelsize[1]/2, 
                                 seg_extent[0]-voxelsize[0]/2, -voxelsize[0]/2),
@@ -155,7 +156,7 @@ for filename in filenames:
     figure = plt.figure(figsize=(20, 20))
     figure.clf()
     figure.gca().imshow(sub_seg_img_2d%256, 
-                        cmap='glasbey',
+                        cmap=glasbey,
                         vmin=0, vmax=255,
                         extent=(-voxelsize[1]/2, sub_seg_img_2d.extent[1]-voxelsize[1]/2, 
                                 sub_seg_img_2d.extent[0]-voxelsize[0]/2, -voxelsize[0]/2),
@@ -174,10 +175,10 @@ for filename in filenames:
     # - Display the vertices, the edges and the faces
     mpl_draw_topomesh(element_topomesh, figure, 0, color='k', size=40)
     mpl_draw_topomesh(element_topomesh, figure, 1, color='k', alpha=1, linewidth=3)
-    mpl_draw_topomesh(element_topomesh, figure, 2, property_name='label', colormap='glasbey', coef=1, value_range=(0,255), alpha=0.33)
+    mpl_draw_topomesh(element_topomesh, figure, 2, property_name='label', colormap=glasbey, coef=1, value_range=(0,255), alpha=0.33)
 
     figure.gca().imshow(sub_seg_img_2d % 256, 
-                        cmap='glasbey',
+                        cmap=glasbey,
                         vmin=0, vmax=255,
                         alpha=0.25,
                         extent=(-voxelsize[1]/2, sub_seg_img_2d.extent[1]+voxelsize[1]/2, 
@@ -202,7 +203,7 @@ for filename in filenames:
     mpl_draw_topomesh(topomesh, figure, 1, color='r', alpha=1, linewidth=1)
 
     figure.gca().imshow(seg_img_2d % 256, 
-                        cmap='glasbey',
+                        cmap=glasbey,
                         vmin=0, vmax=255,
                         alpha=0.,
                         extent=(-voxelsize[1]/2, sub_seg_img_2d.extent[1]-voxelsize[1]/2, 
