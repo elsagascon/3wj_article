@@ -1,3 +1,18 @@
+"""
+Module for parameter exploration on artificial tissues.
+-------------------------------------------------------
+
+This module encompass all needed function for building a BVP using 
+BVPy on a domain that mimicks the cortex tissue geometry.
+
+4 methods are defined :
+    - set_mesh()
+    - set_bvproblem()
+    - parameter_space_exploration_geometry()
+    - parameter_space_exploration_loading()
+
+"""
+# IMPORTS
 import os
 import numpy as np
 from math import pi
@@ -9,7 +24,40 @@ from bvpy.boundary_conditions import (dirichlet, NormalNeumann, Boundary)
 from bvpy.utils.io import save
 
 from utils import write_tensor_field
-from domain_generation import generate_tissue_pent_round, generate_tissue_pent_round_double3WJ
+from domain_generation import generate_tissue
+
+def set_mesh(parameter,symetric=False):
+    """Generate a mesh with the charachteristics of the mean cell by default.
+
+    Parameters
+    ----------
+    parameter: dict(float)
+        The geometrical parameters to change in comparison to the mean tissue.
+        - key: parameter name
+        - value: new value to asign
+    symetric : boolean
+        Whether to build a tissue on which the junction is at mid-cell.
+    
+    Return
+    ------
+    tissue : CSGDomain
+        A discretized domain of dim 2 that mimicks the mean cortex tissue geometry. 
+    """
+    if symetric:
+        l1=l2=parameter.get('l1', 1.25)
+    else:
+        l1=parameter.get('l1', 1.25)
+        l2=parameter.get('l2', 0.75)
+    tissue = generate_tissue(l1=l1,l2=l2,
+                            angle_j=parameter.get('angle_j', pi*132/180), 
+                            nb_cell=parameter.get('nb_cell', 4), 
+                            cw_thickness=parameter.get('cw_thickness', 0.05), 
+                            width_cell=parameter.get('width_cell', 4),
+                            corner_radius=parameter.get('corner_radius', 0.05), 
+                            cell_size_mesh=parameter.get('cell_size_mesh', 0.015))
+
+    tissue.discretize()
+    return tissue
 
 def set_bvproblem(domain, vform, pressure=10, tension=0.2):
     """ Set a Boundary-Value Problem.
@@ -69,8 +117,8 @@ def set_bvproblem(domain, vform, pressure=10, tension=0.2):
     bvp = BVP(domain, vform, traction)
     return bvp
 
-def parameter_space_exploration_geometry(tissue_parameters, double_3WJ=False, symetric=False,
-                                         show_results=False, save_result=False, save_path=None,**kwargs):
+def parameter_space_exploration_geometry(tissue_parameters, symetric=False,show_results=False, 
+                                         save_result=False, save_path=None,**kwargs):
     """Exploration of the geometrical parameters for the domain definiton (i.e. pentagonal tissue). 
    
     Parameters
@@ -128,14 +176,9 @@ def parameter_space_exploration_geometry(tissue_parameters, double_3WJ=False, sy
             parameter = {key: val}
             ### Domain parameters
             # Tissue generation
-            tissue = set_mesh(parameter=parameter,double_3WJ=double_3WJ,symetric=symetric)
-            #plot(tissue)
+            tissue = set_mesh(parameter=parameter,symetric=symetric)
             
             # Variational form instanciation
-            # elastic_response = LinearElasticForm(young=1000,
-            #                                      poisson=0.5,
-            #                                      source=[0, 0],
-            #                                      plane_stress=True)
             elastic_response = HyperElasticForm(young=1000,
                                                 poisson=0.5,
                                                 source=[0, 0],
@@ -160,7 +203,7 @@ def parameter_space_exploration_geometry(tissue_parameters, double_3WJ=False, sy
             elastic_problem.solve(**SOLVER_PARAMETERS)
             
             # Result visualization
-            if show_results == True:
+            if show_results:
                 plot(elastic_problem.solution, size=3)
 
             # Computing fields of interest
@@ -173,7 +216,7 @@ def parameter_space_exploration_geometry(tissue_parameters, double_3WJ=False, sy
             stress[val] = fenics_stress
             
             # Result saving
-            if save_result == True:
+            if save_result:
                 data = {'displacement': fenics_displacement,
                         'stress': fenics_stress,
                         'strain': fenics_strain}        
@@ -186,7 +229,7 @@ def parameter_space_exploration_geometry(tissue_parameters, double_3WJ=False, sy
                     result_path += '/'
                 
                 if not os.path.isdir(result_path):
-                        os.mkdir(result_path)
+                        os.makedirs(result_path)
                 
                 title = '_' + key + f'_{val:.3f}'
                 
@@ -202,7 +245,7 @@ def parameter_space_exploration_geometry(tissue_parameters, double_3WJ=False, sy
 
     return simu_results
 
-def parameter_space_exploration_loading(mechanical_parameters,
+def parameter_space_exploration_loading(mechanical_parameters, small_deformations=False,
                                         xtension=True, ytension=True, nopressure=False,
                                         show_results=False, save_result=False, save_path=None):
     """Exploration of the mechanical parameters for the domain definiton 
@@ -254,31 +297,21 @@ def parameter_space_exploration_loading(mechanical_parameters,
             parameter = {key: val}
             
             # Tissue generation
-            tissue = generate_tissue_pent_round(l1=1.25, 
-                                                l2=0.75, 
-                                                angle_j=132/180*pi, 
-                                                nb_cell=4, 
-                                                cw_thickness=0.05, 
-                                                width_cell=4, 
-                                                corner_radius=0.05, 
-                                                cell_size_mesh=0.015)
-
-            tissue.discretize()
-            #tissue.info()
-            #plot(tissue)
-
+            tissue = set_mesh(parameter=[])
+            
             # Variational form instanciation
             young = parameter.get('young', 1000)
             poisson = parameter.get('poisson', 0.5)
-            # elastic_response = LinearElasticForm(young=young,
-            #                                      poisson=poisson,
-            #                                      source=[0, 0],
-            #                                      plane_stress=True)
-            
-            elastic_response = HyperElasticForm(young=young,
-                                                poisson=poisson,
-                                                source=[0, 0],
-                                                plane_stress=True)
+            if small_deformations:
+                elastic_response = LinearElasticForm(young=young,
+                                                    poisson=poisson,
+                                                    source=[0, 0],
+                                                    plane_stress=True)
+            else:
+                elastic_response = HyperElasticForm(young=young,
+                                                    poisson=poisson,
+                                                    source=[0, 0],
+                                                    plane_stress=True)
             # Boundary conditions 
             ## Boudaries definition
             xmax_t = tissue.mesh.coordinates()[:, 0].max()
@@ -321,10 +354,9 @@ def parameter_space_exploration_loading(mechanical_parameters,
             stretching.solve()
             
             # Result visualization
-            if show_results == True:
+            if show_results:
                 set_renderer('notebook')
                 plot(stretching.solution, size=3)
-
 
             # Computing fields of interest
             fenics_displacement = stretching.solution
@@ -336,7 +368,7 @@ def parameter_space_exploration_loading(mechanical_parameters,
             stress[val] = fenics_stress
             
             # Result saving
-            if save_result == True:
+            if save_result:
                 data = {'displacement': fenics_displacement,
                         'stress': fenics_stress,
                         'strain': fenics_strain}        
@@ -349,7 +381,7 @@ def parameter_space_exploration_loading(mechanical_parameters,
                     result_path == '/'
                 
                 if not os.path.isdir(result_path):
-                        os.mkdir(result_path)
+                        os.makedirs(result_path)
                 
                 title = '_' + key + f'_{abs(val)}'
                 
@@ -364,51 +396,3 @@ def parameter_space_exploration_loading(mechanical_parameters,
         simu_results['stress'] = stress
 
     return simu_results
-
-def set_mesh(parameter,double_3WJ=False,symetric=False):
-    if double_3WJ:
-        tissue = generate_tissue_pent_round_double3WJ(l1=parameter.get('l1', 0.75),
-                                                        l2=parameter.get('l2', 1.25),
-                                                        angle_j=parameter.get('angle_j', pi*114/180), 
-                                                        nb_cell=parameter.get('nb_cell', 4), 
-                                                        cw_thickness=parameter.get('cw_thickness', 0.05),
-                                                        l3=parameter.get('l3',1.2), 
-                                                        width_cell=parameter.get('width_cell', 4), #2.75
-                                                        corner_radius=parameter.get('corner_radius', 0.05), 
-                                                        cell_size_mesh=parameter.get('cell_size_mesh', 0.015))
-    else:
-        if symetric:
-            l1=l2=parameter.get('l1', 1.25)
-        else:
-            l1=parameter.get('l1', 1.25)
-            l2=parameter.get('l2', 0.75)
-        tissue = generate_tissue_pent_round(l1=l1,l2=l2,
-                                            angle_j=parameter.get('angle_j', pi*132/180), 
-                                            nb_cell=parameter.get('nb_cell', 4), 
-                                            cw_thickness=parameter.get('cw_thickness', 0.05), 
-                                            width_cell=parameter.get('width_cell', 4), #2.75
-                                            corner_radius=parameter.get('corner_radius', 0.05), 
-                                            cell_size_mesh=parameter.get('cell_size_mesh', 0.015))
-
-    tissue.discretize()
-    return tissue
-
-# cwd = os.getcwd()
-# result_path = cwd[:-12] + 'data/results/2406_pentagonal_tissue_hyperelastic/' 
-
-# junction = {'angle_j': pi*np.linspace(116/180, 1, 5)}
-# print([np.degrees(angle) for _, angle in junction.items()])
-# # test_3WJ_angle_sym = parameter_space_exploration_geometry(junction, symetric=True,
-# #                                                           show_results=True, 
-# #                                                           save_result=True,
-# #                                                           save_path=result_path+'/3WJ_angle/symetric_tissue/')
-# test_3WJ_angle_asym = parameter_space_exploration_geometry(junction, 
-#                                                             show_results=True, 
-#                                                             save_result=True, 
-                                                            # save_path=result_path+'3WJ_angle/asym_tissue/')
-
-# junction = {'l1': np.linspace(0.75, 1.75, 5)}
-# test_3WJ_position = parameter_space_exploration_geometry(junction,
-#                                                          show_results=True, 
-#                                                          save_result=True, 
-#                                                          save_path=result_path+'3WJ_position/')

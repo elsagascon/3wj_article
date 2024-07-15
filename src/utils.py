@@ -1,10 +1,22 @@
+"""
+Module for basic data management.
+-----------------------------------------------------
+
+This module encompass needed functions for saving and
+reading calculated vector fields. It also comprises a 
+method for building a 2D fenics mesh from disk.
+
+3 methods are defined :
+    - write_tensor_field()
+    - read_tensor_field()
+    - read_2D()
+"""
+## IMPORTS
 import numpy as np
 from bvpy.domains import CustomDomain
 
 import meshio as mio
 import fenics as fe
-from fenics import XDMFFile, Function, HDF5File
-
 
 def write_tensor_field(fnx_tnsr_fld, path, name='tensor'):
     """Writes a tensor fenics.Function in a way that enables its reloading.
@@ -32,7 +44,6 @@ def write_tensor_field(fnx_tnsr_fld, path, name='tensor'):
 
         f.write(tensor, name)
         f.write(mesh, 'mesh')
-
 
 def read_tensor_field(path, name='tensor'):
     """Reads an '.xdmf' file that contains a fenics tensor field.
@@ -62,10 +73,10 @@ def read_tensor_field(path, name='tensor'):
         
         return fnx_tnsr_fld
 
-
 def read_2D(path, **kwargs):
     """Convert a mesh recorded on disk into a fenics one.
-    This is a modified version of CustomDomain.read() in order to allow mesh dimension modifications.
+    This is a modified version of CustomDomain.read() in order to 
+    allow mesh dimension modifications.
 
     Parameters
     ----------
@@ -92,7 +103,7 @@ def read_2D(path, **kwargs):
     
     if(dim<d):
         points= mesh_io.points
-        points = np.delete(points, obj=2, axis=1) # Remove z coordinates
+        points = np.delete(points, obj=2, axis=1) # Remove z coords
     else:
         points = mesh_io.points[:, :d]
     cells = mesh_io.cells_dict["triangle"]
