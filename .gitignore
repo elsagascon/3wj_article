@@ -102,7 +102,6 @@ doc/_dvlpt/
 report.txt
 data/
 *.tif
-*.png
 src_flo/*
 
 .DS_Store
