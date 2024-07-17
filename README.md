@@ -7,9 +7,10 @@ You will find, below, guidelines to install the code, download the raw data and 
 
 ### Authors
 - Of the paper and the work:
+  - Elsa Gascon ([main contributor](elsa.gascon@inria.fr))
   - Olivier Ali ([corresponding](olivier.ali@inria.fr))
 - Of this repository specifically:
-  - Elsa Gascon
+  - Elsa Gascon ([main contributor](elsa.gascon@inria.fr))
   - Olivier Ali ([contact](olivier.ali@inria.fr))
 
 ### Main dependencies
@@ -22,7 +23,7 @@ You will find, below, guidelines to install the code, download the raw data and 
 ## 1. Install
 
 > **Note:**
-We developed our numerical pipeline within **macOs**. The procedure described below should therefore work on such operating system.
+We developed our numerical pipeline within a linux-based system (**macOs**). The procedure described below should therefore work on such operating systems.
 
 ### Code
 You will need `conda` in order to install and run our simulations, you can download it  [here](https://docs.conda.io/en/latest/miniconda.html).
@@ -66,25 +67,32 @@ The relationships between all these files is depicted in the figure below.
 ![simu_workflow](./simu_workflow.png)
 
 As mentionned in the manuscript and its supplementaries, two main sets of simulations have been analysed in our study : 
-- simulations on artificial structures that mimicks a lateral wall in between two cortex cell files (for which the geimetrical parameters have been quantified in real data);
-- & simulations on real structures that have been extracted from the segmentation and meshing of confocal omages of cortex tissues. 
+- Simulations on artificial structures that mimicks a lateral wall in between two cortex cell files (for which the goemetrical parameters have been extracted from real data);
+- Simulations on real structures that have been extracted from the segmentation and meshing of confocal omages of cortex tissues. 
 
 ### 2.1. Artificial tissue simulations
+Domains mimicking cell cortex files can be generated using the module `domain_generation.py`.
 #### Mean cell simulation
-These simulation is carried on by the **jupyter notebook** `artificial_tissue_simulation.ipynb`. 
-A domain that mimicks cell cortex files is generatied using the module `domain_generation.py` and a BVP is assemble and solved using the **bvpy** library. Finally, the results are post-processed and visualized using respectively `simu_analysis.py` & `simu_visu.py`.
+Based on geometrical measurments performed on real tissues, we generated a "*mean domain*", grasping the average geometry of a three-cellular junction between two cortex files. Two geometrical parameters have been used: 
+- the angle ($\theta$) of the junction
+- the ratio ($r_w$ ??) of the lengths of the two adjacent wall segments.
+
+Using this mean domain, a Boundary Value Problem (BVP), describing its mechanical equilibrium is assembled and solved using the **bvpy** library.The corresponding simulations have been carried out within the **jupyter notebook** `artificial_tissue_simulation.ipynb`. 
+
+Finally, the results are post-processed and visualized, within the same notebook, using respectively the `simu_analysis.py` & `simu_visu.py` modules.
 
 #### Parameter space expoloration
-Similarly, a parameter space exploration of the geometrical parameters defined in the generation of a mean cell domain is set on the **jupyter notebook** `artificial_tissue_parameter_space_exploration.ipynb`. 
+To assess the relevance of the results obtained on the mean domain, we performed a parameter space exploration
+within the $(\theta,r_w)$-plane. This is the purpose of the **jupyter notebook** `artificial_tissue_parameter_space_exploration.ipynb`. 
 
-> **Note** : the parameter space exploration can be heavy and time consuming, if desired the results we provide in the data raw can be used for the siulation result anaylsis of this notebook. To do so, the user need to set the pramater `run_simulations` in the first cell after the imports to `False`.
+> **Note** : as this parameter space exploration can be computer-intensive, we provide in the data repo the raw results that can be used directly within the  *simulation result anaylsis* section of this notebook. To do so, the user need to set the pramater `run_simulations` in the first cell after the imports to `False`.
 
 ### 2.2. Segmented tissue simulations
 
 #### Extract the meshes
 The mesh extraction procedure is detailed and illustrated for each step with a tissue visualization in the **notebook** `root_mesh_extraction.ipynb`.
 
-All the *real meshes* can be generated from the raw data by running the script `script_root_mesh_extraction.py`in a terminal for example with the following command lines :
+All the *real meshes* can be generated from the raw data by running the script `script_root_mesh_extraction.py`in a terminal with the following command lines :
 
     $: conda activate 3wj
     $: cd PATH_TO_REPO
@@ -95,7 +103,7 @@ All the *real meshes* can be generated from the raw data by running the script `
 Both the notebook and the script uses the same methods defined on the module `mesh_extraction.py` that are overlays of timagetk and cellcomplex functions.
 
 #### Run the simulations
-Similarly to the simulations carried on artificial tissues and detailed in the notebook `artificial_tissue_simulations.ipynb`, we assessed the mechanical results of the loading of the segmented meshes. The script `script_segmented_tissues_simulations.py` encompass these simulations. Again, to do once the installation procedure is completed, run the following lines in a new terminal window:
+As with artificial tissues, we simulated the mechanical loading of the segmented meshes. The script `script_segmented_tissues_simulations.py` encompasses these simulations. Do redo this procedure, run the following lines in a new terminal window:
     $: conda activate 3wj
     $: cd PATH_TO_REPO
     $: python script_segmented_tissues_simulations.py
