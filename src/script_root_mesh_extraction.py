@@ -35,7 +35,6 @@ print(len(filenames), filenames)
 df = pd.read_excel('../data/data/segmented_tissues/Image_parameters.xlsx', 
                    index_col='File')
 Save=True
-filenames = [filenames[0]]
 
 for filename in filenames:
     row = df.loc[f'{filename[len(dirname)+11:]}']

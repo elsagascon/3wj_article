@@ -422,7 +422,6 @@ def tension_projection(fenics_vtx, junction_coord, epsilon):
                 vtx_all['shear'].append(vtx_uv)
                 vtx_all['energy'].append(wrk)
                 vtx_all['stress'].append(strss)
-
     return vtx_all
 
 def vtx_sort_smooth(param, filtered_field,

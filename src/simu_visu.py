@@ -234,7 +234,7 @@ def tension_graph_formatting(x, x_junction, parameters, ax,
                         xytext=(x[0]+scale_x/2, bottom+0.57*scale_y), fontsize=18)
 
 def display_lateral_walls_strain(vtx, junction_coord, component, cplate=0., 
-                                 smoothing_width=32, cw=0.08,
+                                 smoothing_width=32, cw=0.08, original=True,
                                  saving_strain=True, path='', **kwargs):
     """Draw the field distribution within the lateral wall. 
     The cell geometry is apparent.
@@ -247,19 +247,20 @@ def display_lateral_walls_strain(vtx, junction_coord, component, cplate=0.,
         junction_coord : numpy array
             The coordinates of the caracteristic points representing the lateral 
             walls of the considered mesh.
-        xinit : float
-            First x coordinate to consider on the cell wall.
-        cplate : Iterable(float)
-            Positions of the cell plate extracted from the confocal images.
         component : string
             The field component to consider : 'tangent', 'orthogonal' or 'shear'.
-        energy: boolean
-            When True, consider the Energy (product of the strain and the stress).
-            Default value is false.
+        cplate : Iterable(float)
+            Positions of the cell plate extracted from the confocal images.
+        smoothing_width : float
+            The width (stand. dev.) of the Gaussian kernel used to 
+            filter the signal using vtx_sort_smooth().
+        cw : float
+            The cell wall thickness. Should be normalized if the signal is.
+        original : bool
+            Whether to display the sorted signal prior to gaussian smoothing.
+            Default is True.
         saving_strain : boolean 
             Save the figure depicting the field distribution when True.
-        saving_extrema : boolean 
-            Save the figure depicting the extrema position when True.
         path : string
             Saving path.
 
@@ -307,7 +308,9 @@ def display_lateral_walls_strain(vtx, junction_coord, component, cplate=0.,
                                                     cwalls=cwalls, averaging = False, 
                                                     smoothing=True, width=smoothing_width, x_length=1024)
         
-        ax.plot(sorted_pos, sorted_val, label='Original strain', color=colors[component], linewidth=0.3)
+        if original:
+            print(original)
+            ax.plot(sorted_pos, sorted_val, label='Original strain', color=colors[component], linewidth=0.3)
         ax.plot(x, y, color=colors[component], linewidth=2)
             
         # Plot formatting
