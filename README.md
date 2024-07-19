@@ -67,17 +67,17 @@ The relationships between all these files is depicted in the figure below.
 ![simu_workflow](./simu_workflow.png)
 
 As mentionned in the manuscript and its supplementaries, two main sets of simulations have been analysed in our study : 
-- Simulations on artificial structures that mimicks a lateral wall in between two cortex cell files (for which the goemetrical parameters have been extracted from real data);
-- Simulations on real structures that have been extracted from the segmentation and meshing of confocal omages of cortex tissues. 
+- Simulations on artificial structures that mimicks a lateral wall in between two cortex cell files (for which the geometrical parameters have been extracted from real data);
+- Simulations on real structures that have been extracted from the segmentation and meshing of confocal images of cortex tissues. 
 
 ### 2.1. Artificial tissue simulations
 Domains mimicking cell cortex files can be generated using the module `domain_generation.py`.
 #### Mean cell simulation
 Based on geometrical measurments performed on real tissues, we generated a "*mean domain*", grasping the average geometry of a three-cellular junction between two cortex files. Two geometrical parameters have been used: 
 - the angle ($\theta$) of the junction
-- the ratio ($r_w$ ??) of the lengths of the two adjacent wall segments.
+- the ratio ($r_cw$ ??) of the lengths of the two adjacent wall segments.
 
-Using this mean domain, a Boundary Value Problem (BVP), describing its mechanical equilibrium is assembled and solved using the **bvpy** library.The corresponding simulations have been carried out within the **jupyter notebook** `artificial_tissue_simulation.ipynb`. 
+Using this mean domain, a Boundary Value Problem (BVP), describing its mechanical equilibrium is assembled and solved using the **bvpy** library. The corresponding simulations have been carried out within the **jupyter notebook** `artificial_tissue_simulation.ipynb`. 
 
 Finally, the results are post-processed and visualized, within the same notebook, using respectively the `simu_analysis.py` & `simu_visu.py` modules.
 
@@ -85,7 +85,7 @@ Finally, the results are post-processed and visualized, within the same notebook
 To assess the relevance of the results obtained on the mean domain, we performed a parameter space exploration
 within the $(\theta,r_w)$-plane. This is the purpose of the **jupyter notebook** `artificial_tissue_parameter_space_exploration.ipynb`. 
 
-> **Note** : as this parameter space exploration can be computer-intensive, we provide in the data repo the raw results that can be used directly within the  *simulation result anaylsis* section of this notebook. To do so, the user need to set the pramater `run_simulations` in the first cell after the imports to `False`.
+> **Note** : as this parameter space exploration can be computer-intensive, we provide in the data repo the raw results that can be used directly within the  *simulation result anaylsis* section of this notebook. To do so, the user need to set the parameter `run_simulations` in the first cell after the imports to `False`.
 
 ### 2.2. Segmented tissue simulations
 
@@ -103,18 +103,18 @@ All the *real meshes* can be generated from the raw data by running the script `
 Both the notebook and the script uses the same methods defined on the module `mesh_extraction.py` that are overlays of timagetk and cellcomplex functions.
 
 #### Run the simulations
-As with artificial tissues, we simulated the mechanical loading of the segmented meshes. The script `script_segmented_tissues_simulations.py` encompasses these simulations. Do redo this procedure, run the following lines in a new terminal window:
+As with artificial tissues, we simulated the mechanical loading of the segmented meshes. The script `script_segmented_tissues_simulations.py` encompasses these simulations. To redo this procedure, run the following lines in a new terminal window:
     $: conda activate 3wj
     $: cd PATH_TO_REPO
     $: python script_segmented_tissues_simulations.py
 
 > **Note**: The script will build and solve a Boundary Value Problem for each mesh with the extension .ply provided in the data raw or the one generated in the previous section if followed. 
 
-Once the simulations for segmented tissues has been ran, outputs are recorded within the `data/results/segmented_tissues/` folder. Each run produces a folder named after the mesh used for the given simulation. This folder encompass 12 files : the displacement, the strain, the stress, and the energy; each vector field being saved under 3 extensions : `.xdmf` for the postprocess analysis using **bvpy**, and `_map.hdf5` & `_map.xdmf` for their visulaisation using **Paraview**.
+Once the simulations for segmented tissues has been ran, outputs are recorded within the `data/results/segmented_tissues/` folder. Each run produces a folder named after the mesh used for the given simulation. This folder encompass 12 files : the displacement, the strain, the stress, and the energy; each vector field being saved under 3 extensions : `.xdmf` for the postprocess analysis using **bvpy**, and `_map.hdf5` & `_map.xdmf` for their visualisation using **Paraview**.
 
 #### Simulation results
 Analysis of the outputs of the segmented tissue simulations are performed within **jupyter notebooks**, in the following notebooks :
 - `segmented_root_analysis.ipynb` : for single simulation results
 - `segmented_root_analysis_compile.ipynb` : for a compiled view of all segmented tissues analysis. 
 
-> **Note:** If you do not want to run the previous section with the mesh extraction and simulation,  but are interested in the output processing and analysis, you can run the notebooks mentionned in this section and uses the data we generated ourselves, archived within the **Zenodo** repository ([link](https://zenodo.org/record/4620948#.YFR1CC1h0UF)).
+> **Note:** If you do not want to run the previous section with the mesh extraction and simulation,  but are interested in the output processing and analysis, you can run the notebooks mentioned in this section and uses the data we generated ourselves, archived within the **Zenodo** repository ([link](https://zenodo.org/record/4620948#.YFR1CC1h0UF)).
