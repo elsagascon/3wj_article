@@ -366,7 +366,7 @@ def junction_coordinates_extraction(filename):
         xinit = junction_coord[0][0][0] - 0.08
     return junction_coord, xinit, cplate
 
-def tension_projection(fenics_vtx, junction_coord, epsilon):
+def tension_projection(fenics_vtx, junction_coord, epsilon, precision=0):
     """
     Geometrical filtering of the tension and projection on the lateral walls basis. 
     
@@ -403,7 +403,7 @@ def tension_projection(fenics_vtx, junction_coord, epsilon):
                                                         return_position=True)
                 
                 for pos, strn, strs in zip(position, mid_strain, mid_stress):
-                    y_wall = c[j][1] + (c[j+1][1]-c[j][1])/(c[j+1][0]-c[j][0])*(pos[0]-c[j][0])
+                    y_wall = c[j][1] + (c[j+1][1]-c[j][1])/(c[j+1][0]-c[j][0])*(pos[0]-c[j][0]) +precision
                     if abs(pos[1]-y_wall)<=epsilon:
                         theta = np.arctan((c[j+1][1]-c[j][1])/(c[j+1][0]-c[j][0]))
                         u = np.array([np.cos(theta), np.sin(theta)])
