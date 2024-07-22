@@ -18,6 +18,22 @@ from bvpy.domains import CustomDomain
 import meshio as mio
 import fenics as fe
 
+
+# We gather here the solver parameters that will be used, by default, in all
+# simulations:
+SOLVER_PARAMETERS = {'krylov_solver': {'absolute_tolerance': 1E-13,
+                                        'relative_tolerance': 1E-12,
+                                        'maximum_iterations': 1000,
+                                        'error_on_nonconvergence': True},
+                    'preconditioner': 'default',
+                    'linear_solver': 'superlu', # 'mumps' can be used to speed up calculations (without running parameter exploration)
+                    'maximum_iterations': 1000,
+                    'line_search': 'basic', #bt
+                    'absolute_tolerance': 1e-9,
+                    'relative_tolerance': 1e-9,
+                    'report': True}
+
+
 def write_tensor_field(fnx_tnsr_fld, path, name='tensor'):
     """Writes a tensor fenics.Function in a way that enables its reloading.
     
