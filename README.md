@@ -40,19 +40,20 @@ Once `conda` is installed on your computer, run the following lines to clone thi
     $: conda env create -f environment.yml -n 3wj
     $: conda activate 3wj
 
-### Data !! TOCHANGE !!
-Once the code has been fetched from the repository and the conda environment is set, you need to download the data sets on which the various pieces of code run. This data set is freely available on **Zenodo**, you can find the repository [here](https://zenodo.org/record/4620948#.YFR1CC1h0UF).
+### Data !! To check !!
+Once the code has been fetched from the repository and the conda environment is set, you need to download the data sets on which the various pieces of code run. This data set is freely available online, you can find the repository [here](https://entrepot.recherche.data.gouv.fr/dataverse/3WJ).
 
 To download it directly in the right place:
 
     $: cd PATH_TO_REPO
-    $: cd model
-    $: wget https://zenodo.org/record/4620948/files/data.zip?download=1
-    $: mv data.zip?download=1 data.zip
+    $: cd data
+    $: wget https://entrepot.recherche.data.gouv.fr/api/access/datafile/285099
+    $: wget https://entrepot.recherche.data.gouv.fr/api/access/datafile/285100
     $: unzip data.zip
+    $: unzip results.zip
     $: rm  -rf __MACOSX
 
-> **Note:** The `PATH_TO_REPO` variable should be replaced by the actual path to the folder where the package has be cloned. This path should end with `/seed_sup_mat/`.
+> **Note:** The `PATH_TO_REPO` variable should be replaced by the actual path to the folder where the package has be cloned. This path should end with `/3wj_article/`.
 
 At this point, you are all set to start exploring our notebooks and simulations.
 
