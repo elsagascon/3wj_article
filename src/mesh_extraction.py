@@ -74,7 +74,7 @@ def image_parameters_extraction(row):
 
         if isinstance(row.crop3, str) :
             crop_anchor3, crop3 = row.crop3.split('],')
-            chor3 = [float(e.replace('(','')) for e in chor3.replace('[','').replace(']','').split(',')]
+            crop_anchor3 = [float(e.replace('(','')) for e in crop_anchor3.replace('[','').replace(']','').split(',')]
             crop_width3, crop_height3 = [float(e.replace('(','').replace(')','')) for e in crop3.split(',')]
         
     # - Cell plate attachment point prediction
