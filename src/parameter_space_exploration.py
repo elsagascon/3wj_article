@@ -23,7 +23,7 @@ from bvpy.vforms import LinearElasticForm,HyperElasticForm
 from bvpy.boundary_conditions import (dirichlet, NormalNeumann, Boundary)
 from bvpy.utils.io import save
 
-from utils import write_tensor_field
+from utils import write_tensor_field, SOLVER_PARAMETERS
 from domain_generation import generate_tissue
 
 def set_mesh(parameter,symetric=False):
@@ -189,17 +189,6 @@ def parameter_space_exploration_geometry(tissue_parameters, symetric=False,show_
             elastic_problem = set_bvproblem(tissue, elastic_response, tension=tension)
             elastic_problem.info()
 
-            SOLVER_PARAMETERS = {'krylov_solver': {'absolute_tolerance': 1E-13,
-                                                    'relative_tolerance': 1E-12,
-                                                    'maximum_iterations': 1000,
-                                                    'error_on_nonconvergence': True},
-                                'preconditioner': 'default',
-                                'linear_solver': 'superlu', # 'mumps' can be used to speed up calculations (without running parameter exploration)
-                                'maximum_iterations': 1000,
-                                'line_search': 'basic', #bt
-                                'absolute_tolerance': 1e-9,
-                                'relative_tolerance': 1e-9,
-                                'report': True}
             elastic_problem.solve(**SOLVER_PARAMETERS)
             
             # Result visualization
@@ -351,7 +340,7 @@ def parameter_space_exploration_loading(mechanical_parameters, small_deformation
             stretching = BVP(tissue, elastic_response, traction)
             # stretching.info()
             
-            stretching.solve()
+            stretching.solve(**SOLVER_PARAMETERS)
             
             # Result visualization
             if show_results:

@@ -2,7 +2,7 @@
 Simulations on root meshes from segmented images.
 -------------------------------------------------
 
-This script aims to reproduce the BVP instanciation & resolution
+This script aims to reproduce the BVP instantiation & resolution
 set on the notebook segmented_soot_simulations.ipynb.
 The goal is to run in one process the simulations for all meshes
 extracted from segmented roots.
@@ -18,7 +18,7 @@ from bvpy.boundary_conditions import (dirichlet, NormalNeumann, Boundary)
 from bvpy.vforms import HyperElasticForm
 from bvpy.utils.io import save
 
-from utils import write_tensor_field, read_2D
+from utils import write_tensor_field, read_2D, SOLVER_PARAMETERS
 
 # MAIN FUNCTION
 def run_simulations_real_root(dirname, filename, saving=True,
@@ -56,18 +56,6 @@ def run_simulations_real_root(dirname, filename, saving=True,
     stretching = BVP(tissue_2d, elastic_response, traction)
     print(stretching.info())
 
-    SOLVER_PARAMETERS = {'krylov_solver': {'absolute_tolerance': 1E-13,
-                        'relative_tolerance': 1E-12,
-                        'maximum_iterations': 1000,
-                        'error_on_nonconvergence': True,
-                        },
-                        'preconditioner': 'default',
-                        'linear_solver': 'superlu', # 'mumps' can be used to speed up calculations (without running parameter exploration)
-                        'maximum_iterations': 1000,
-                        'line_search': 'basic', #bt
-                        'absolute_tolerance': 1e-9,
-                        'relative_tolerance': 1e-9,
-                        'report': True}
     stretching.solve(**SOLVER_PARAMETERS)
 
     plot(stretching.solution, size= 100)
