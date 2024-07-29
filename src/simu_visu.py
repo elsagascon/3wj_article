@@ -115,7 +115,7 @@ def plot_tension(param, filtered_field, cell=1,
     ax.tick_params(axis='y', labelsize=18)
     ax.grid(False)
     
-def tension_graph_formatting(x, x_junction, parameters, ax, 
+def graph_formatting(x, x_junction, parameters, ax, 
                              cell_walls=True, annotations=True, show_leg=False, 
                              **kwargs):
     """Basic formatting of the tension plots. 
@@ -309,7 +309,6 @@ def display_lateral_walls_strain(vtx, junction_coord, component, cplate=0.,
                                                     smoothing=True, width=smoothing_width, x_length=1024)
         
         if original:
-            print(original)
             ax.plot(sorted_pos, sorted_val, label='Original strain', color=colors[component], linewidth=0.3)
         ax.plot(x, y, color=colors[component], linewidth=2)
             
@@ -379,39 +378,60 @@ def extrema_plot(strn_extrem, **kwargs):
     ------
         None
     """
-    fig, ax = plt.subplots(nrows=1, ncols=1, figsize=(15, 10))
+    _, ax = plt.subplots(nrows=1, ncols=1, figsize=(15, 10))
 
-    title = kwargs.get('title','')
-    xlabel = kwargs.get('xlabel', 'Tricellular junction angle (deg)')
-    ylabel = kwargs.get('ylabel', 'Tension extrema distance to 3WJ (A.U)')
-    cw = kwargs.get('cw_thickness', np.zeros(len(strn_extrem.keys())))
-    ylim = kwargs.get('ylim',None)
-    cbar_lab = kwargs.get('cbar_lab','Relative energy minima (%)')
-    
-    ax.set_xlabel(xlabel, fontsize=25)
-    ax.set_ylabel(ylabel, fontsize=25)
-    ax.set_title(title, fontsize=25)
-
-    ax.tick_params(axis='x', labelsize=18)
-    ax.tick_params(axis='y', labelsize=18)
-    ax.grid(True, linewidth=0.5)
-
+    # Colormap of extrema magnitude
     cmap = kwargs.get('cmap', 'Blues_r')
     xtrm_pos = np.array(list(strn_extrem.values()))
     xtrmplot = ax.scatter(np.array(list(strn_extrem.keys())), xtrm_pos[:,0], 
                             c=xtrm_pos[:,1], 
                             cmap=cmap, marker='o', s=300, edgecolors='lightblue')
+    
+    # Colorbar formatting
+    cbar_lab = kwargs.get('cbar_lab','Relative energy minima (%)')
     cbar = plt.colorbar(xtrmplot, ax=ax, pad=0.025, fraction=0.04)
-    cbar.set_label(cbar_lab, fontsize=14)
+    cbar.set_label(cbar_lab, fontsize=22)
+    cbar.ax.tick_params(labelsize=18)
 
+    # Display tricellular junction position
+    cw = kwargs.get('cw_thickness', np.zeros(len(strn_extrem.keys())))
     ax.axhline(y=0, linewidth=3, color='darkblue', alpha=0.5)
     ax.vlines(x=np.array(list(strn_extrem.keys())), ymin=-cw/2., ymax=cw/2.,
               color='darkblue', alpha=0.1, linewidth=100)
+    
+    # Graph formatting : add labels, title, set axis tick size and limits.
+    title = kwargs.get('title','')
+    xlabel = kwargs.get('xlabel', 'Parameter space exploration')
+    ylabel = kwargs.get('ylabel', '$\Delta$ (%)')
+    ylim = kwargs.get('ylim',None)
+    
+    ax.set_title(title, fontsize=25)
+    ax.set_xlabel(xlabel, fontsize=25)
+    ax.set_ylabel(ylabel, fontsize=25)
+    
+    ax.tick_params(axis='x', labelsize=18)
+    ax.tick_params(axis='y', labelsize=18)
     ax.set_ylim(bottom=ylim)
+    ax.grid(True, linewidth=0.5)
+    
+    # Annotations
+    annotate = kwargs.get('annotate',False)
+    mean_cell = kwargs.get('mean_value',None)
+    if annotate:
+        dy = .05*xtrm_pos[0,0]
+        for x, y in zip(np.array(list(strn_extrem.keys())), xtrm_pos):
+            ax.annotate(f'{y[1]:.1f}',
+                        (x,y[0]+dy),
+                        ha='center',
+                        fontsize=16) 
+        if mean_cell != None:
+            ax.annotate('* Mean cell',
+                        (mean_cell,dy),
+                        fontsize=17) 
 
 ## B- Methods for visualization specific to simulations on segmented meshes.
 
-def display_strain_components(vtx, junction_coord, cplate, energy=False,
+def display_field_components(vtx, junction_coord, cplate, energy=False,
                               display_tangential=True,display_orthogonal=True,
                               display_shear=True,saving=True, path=''):
     """ Draw the field distribution within the considered cell wall. 
@@ -545,7 +565,7 @@ def display_strain_components(vtx, junction_coord, cplate, energy=False,
         result_path = path + '_' + components + ".pdf"
         plt.savefig(result_path, transparent=True)
 
-def display_strain_components_compiled(vtx, junction_coord, xinit, ax, component,
+def display_field_components_compiled(vtx, junction_coord, xinit, ax, component,
                                        origin='3WJ', alpha=1.):
     """ Draw the field distribution within the considered cell wall for meshes extracted 
     from segmented data. The cell geometry is apparent.
@@ -563,7 +583,8 @@ def display_strain_components_compiled(vtx, junction_coord, xinit, ax, component
         ax : matplotlib.axes.Axes
             Axis on wotch the the field will be displayed.
         component : string
-            The field component to consider : 'tangent', 'orthogonal' or 'shear'.
+            The field component to consider: 'tangent', 'orthogonal', 'shear', 
+            'enrgy' or 'stress'.
         origin : string
             The wall associated to the origin of the graph. The data will be aligned 
             at this given position. Could be '3wj', 'edge' or 'double'.
@@ -576,6 +597,9 @@ def display_strain_components_compiled(vtx, junction_coord, xinit, ax, component
     ------
         None
     """
+    if isinstance(junction_coord[0][0],float):
+        junction_coord = [junction_coord]
+
     nrows = len(junction_coord)
     
     ## Labels
@@ -629,7 +653,6 @@ def display_strain_components_compiled(vtx, junction_coord, xinit, ax, component
             if origin=='3WJ' or origin=='3wj':
                 xj1 = (junction_coord[i][1][0]-junction_coord[i][0][0])/(x2-junction_coord[i][0][0])
                 if xj1<0.5:
-                    print(xj1)
                     x = (x-junction_coord[i][0][0])/(x2-junction_coord[i][0][0]) #- xj1 
                     x = np.flip(x) - (1-xj1)
                     
@@ -665,7 +688,7 @@ def display_strain_components_compiled(vtx, junction_coord, xinit, ax, component
             ax.plot(x, y, label=f'{component} {label_name}', color=colors[component], 
                     linewidth=2,alpha=alpha)
 
-def format_compiled_strain(ax, component, origin='3WJ', cw=0.05,**kwargs):
+def compiled_field_plot_formatting(ax, component, origin='3WJ', cw=0.05, annotate=False,**kwargs):
     """ Format the figure obtanied using display_strain_components_compiled().
     
     Parameters
@@ -673,24 +696,26 @@ def format_compiled_strain(ax, component, origin='3WJ', cw=0.05,**kwargs):
         ax : matplotlib.axes.Axes
             Axis on wotch the the field will be displayed.
         component : string
-            The field component to consider : 'tangent', 'orthogonal' or 'shear'.
+            The field component to consider: 'tangent', 'orthogonal', 'shear', 
+            'enrgy' or 'stress'.
         origin : string
             The wall associated to the origin of the graph. The data will be aligned 
             at this given position. Could be '3wj', 'edge' or 'double'.
         cw : float
             Thickness of the cell wall of the considered mesh.
+        annotate : bool
+            Add arrows indicating the cell walls position when True.
+
 
     Other parameters
     ----------------
         title: string
+        xlabel: string
+        ylabel: string
 
     Return
     ------
         None
-
-    Notes
-    -----
-        - THi
     """
     ## Labels
     title = kwargs.get('title','Compilation of meshes extracted from segmented root cells adjacent to a 3WJ')
@@ -714,6 +739,41 @@ def format_compiled_strain(ax, component, origin='3WJ', cw=0.05,**kwargs):
         ax.axvline(x=1, linewidth=1, color=color) # junction pos
         ax.axvspan(1+cw/2,1-cw/2,hatch = '/', color=color, alpha=0.2)
     
+    if annotate:
+        bottom, top = ax.get_ylim()
+        left, right = ax.get_xlim()
+        
+        scale_y = (top - bottom) / 7
+        scale_x = (right - left) / 8
+
+        ax.annotate("", 
+                    color='black',
+                    xy=(cw/2, bottom + 6.5 * scale_y), 
+                    xytext=(scale_x*2.5-cw/2, bottom + 6.5 * scale_y), 
+                    fontsize=20,
+                    arrowprops=dict(arrowstyle="<->", 
+                                    color='black'))
+        
+        ax.annotate("L$_{S}$", 
+                    color='black', 
+                    xy=(scale_x/2.2, bottom + 6.6 * scale_y), 
+                    xytext=(scale_x/2, bottom + 6.6 * scale_y), 
+                    fontsize=18)
+        
+        ax.annotate("", 
+                    color='black',
+                    xy=(-scale_x*3.3 + cw/2, bottom + 6.5 * scale_y), 
+                    xytext=(-cw/2, bottom + 6.5 * scale_y), 
+                    fontsize=20,
+                    arrowprops=dict(arrowstyle="<->", 
+                                    color='black'))
+        
+        ax.annotate("L$_{L}$", 
+                    color='black', 
+                    xy=(-0.6 + scale_x, bottom + 6.6 * scale_y), 
+                    xytext=(-0.6 + scale_x, bottom + 6.6 * scale_y),
+                    fontsize=18)
+
     ax.set_xlabel(xlabel, fontsize=22)
     ax.set_ylabel(ylabel, fontsize=22)
     ax.set_title(title, fontsize=20)

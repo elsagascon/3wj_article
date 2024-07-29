@@ -190,6 +190,7 @@ def generate_tissue(l1, l2, angle_j, nb_cell, cw_thickness, nb_layers=2,
     # Intermediate parameters for the edge rounding
     l1r = l1 - 2*corner_radius
     l2r = l2 - 2*corner_radius
+    
     # length of the pentagonal cell
     length_cell_r = sqrt(l1r**2+l2r**2-(2*l1r*l2r*np.cos(angle_j))) 
     length_cell = length_cell_r + 2*corner_radius
@@ -201,6 +202,7 @@ def generate_tissue(l1, l2, angle_j, nb_cell, cw_thickness, nb_layers=2,
     
     # thickness of the cell wall near the 3WJ
     t = (cw_thickness + corner_radius)*np.cos(upper_angle_r)-corner_radius
+    
     # distance between the angle of the junction and the side of the main rectangle
     h = l1r*np.sin(upper_angle_r) #- corner_radius 
     

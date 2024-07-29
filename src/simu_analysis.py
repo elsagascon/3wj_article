@@ -366,7 +366,7 @@ def junction_coordinates_extraction(filename):
         xinit = junction_coord[0][0][0] - 0.08
     return junction_coord, xinit, cplate
 
-def tension_projection(fenics_vtx, junction_coord, epsilon, precision=0):
+def field_projection(fenics_vtx, junction_coord, resolution, precision=0):
     """
     Geometrical filtering of the tension and projection on the lateral walls basis. 
     
@@ -377,7 +377,7 @@ def tension_projection(fenics_vtx, junction_coord, epsilon, precision=0):
         junction_coord : numpy array
             The coordinates of the caracteristic points representing the lateral 
             walls of the considered mesh.
-        epsilon : float
+        resolution : float
             Offset in y applied to the filtration line. 
             Must be between 0 and the cell wall thickness.
 
@@ -389,6 +389,9 @@ def tension_projection(fenics_vtx, junction_coord, epsilon, precision=0):
 
     
     """
+    if isinstance(junction_coord[0][0],float):
+        junction_coord = [junction_coord]
+
     vtx_all = {'tangent':[], 'orthogonal':[], 'shear':[], 'energy':[], 'stress':[]}
 
     for c in junction_coord:
@@ -404,7 +407,7 @@ def tension_projection(fenics_vtx, junction_coord, epsilon, precision=0):
                 
                 for pos, strn, strs in zip(position, mid_strain, mid_stress):
                     y_wall = c[j][1] + (c[j+1][1]-c[j][1])/(c[j+1][0]-c[j][0])*(pos[0]-c[j][0]) +precision
-                    if abs(pos[1]-y_wall)<=epsilon:
+                    if abs(pos[1]-y_wall)<=resolution:
                         theta = np.arctan((c[j+1][1]-c[j][1])/(c[j+1][0]-c[j][0]))
                         u = np.array([np.cos(theta), np.sin(theta)])
                         v = np.array([np.sin(theta), -np.cos(theta)])
