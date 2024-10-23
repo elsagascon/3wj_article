@@ -344,7 +344,7 @@ def display_lateral_walls_strain(vtx, junction_coord, component, cplate=0.,
 
         ## fig saving
         if saving_strain : 
-            result_path = path + '_'+ component +"_lateral_cw.svg"
+            result_path = path + component +"_lateral_cw.svg"
             plt.savefig(result_path, transparent=True)
             
 def extrema_plot(strn_extrem, **kwargs):
@@ -378,7 +378,8 @@ def extrema_plot(strn_extrem, **kwargs):
     ------
         None
     """
-    _, ax = plt.subplots(nrows=1, ncols=1, figsize=(15, 10))
+    figsize = kwargs.get('figsize', (15, 10))
+    _, ax = plt.subplots(nrows=1, ncols=1, figsize=figsize)
 
     # Colormap of extrema magnitude
     cmap = kwargs.get('cmap', 'Blues_r')
