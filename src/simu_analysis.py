@@ -120,11 +120,11 @@ def junction_coordinates(parameters):
     lower_angle = parameters['lower_angle']
     
     # x0i = [i*(length_cell+cw_thickness) + cw_thickness  for i in range(nb_cell)]
-    x0i = list(map(lambda x:x*(length_cell+cw_thickness) + cw_thickness, range(nb_cell)))
+    x0i = list(map(lambda x:x*(length_cell+cw_thickness) + 1/2*cw_thickness, range(nb_cell)))
     x2i = x0i[1:]
     y0i = [width_cell+cw_thickness for _ in x2i]
     
-    x1i = x0i[:-1] + l2*np.cos(lower_angle)
+    x1i = x0i[:-1] + l2*np.cos(lower_angle) - 1/2*cw_thickness
     y1i = y0i + l2*np.sin(lower_angle)
 
     lateral_walls = [list(zip(x0i[:-1], y0i)), list(zip(x1i, y1i)), list(zip(x2i, y0i))]
@@ -392,7 +392,7 @@ def field_projection(fenics_vtx, junction_coord, resolution, precision=0):
     if isinstance(junction_coord[0][0],float):
         junction_coord = [junction_coord]
 
-    vtx_all = {'tangent':[], 'orthogonal':[], 'shear':[], 'energy':[], 'stress':[]}
+    vtx_all = {'tangent':[], 'orthogonal':[], 'shear':[], 'energy':[]}
 
     for c in junction_coord:
         for j in range(len(c)-1):
@@ -411,25 +411,27 @@ def field_projection(fenics_vtx, junction_coord, resolution, precision=0):
                         theta = np.arctan((c[j+1][1]-c[j][1])/(c[j+1][0]-c[j][0]))
                         u = np.array([np.cos(theta), np.sin(theta)])
                         v = np.array([np.sin(theta), -np.cos(theta)])
+                        work = np.einsum('ij,ij->',strs, strn)
                         str_uu = np.dot(np.dot(u, strn), u)
                         str_uv = np.dot(np.dot(u, strn), v)
                         str_vv = np.dot(np.dot(v, strn), v)
-                        work = np.einsum('ij,ij->',strs, strn)
+                        st_uu = np.dot(np.dot(u, strs), u)
+                        st_uv = np.dot(np.dot(u, strs), v)
+                        st_vv = np.dot(np.dot(v, strs), v)
+
                         wrk.append((pos[0], work))
-                        vtx_uu.append((pos[0], str_uu))
-                        vtx_uv.append((pos[0], str_uv))
-                        vtx_vv.append((pos[0], str_vv))
-                        strss.append((pos[0], np.dot(np.dot(u, strs), u)))
+                        vtx_uu.append((pos[0], st_uu*str_uu))
+                        vtx_uv.append((pos[0], 2*st_uv*str_uv))
+                        vtx_vv.append((pos[0], st_vv*str_vv))
                 vtx_all['tangent'].append(vtx_uu)
                 vtx_all['orthogonal'].append(vtx_vv)
                 vtx_all['shear'].append(vtx_uv)
                 vtx_all['energy'].append(wrk)
-                vtx_all['stress'].append(strss)
     return vtx_all
 
 def vtx_sort_smooth(param, filtered_field,
                     cwalls=[2, 3], averaging = True, 
-                    smoothing=True, normalised_cw=False,
+                    smoothing=True,
                     width=20, x_length=1024):
     """Sorts and smoothes a noisy signal. 
     
@@ -478,13 +480,11 @@ def vtx_sort_smooth(param, filtered_field,
             l0 = param['length_cell'] +  param['cw_thickness'] #+ param['cell_size_mesh']
     
             if cw%2==0:
-                #print('cw is pair')
                 l= l0*cw/2.
                 for elmt in filtered_field[cw]:
                     elmt = (elmt[0] - l, elmt[1])
                     all_strain.append(elmt)
             elif cw%2==1:
-                #print('cw is not pair')
                 for elmt in filtered_field[cw]:
                     elmt = (elmt[0] - l, elmt[1])
                     all_strain.append(elmt)
@@ -506,8 +506,6 @@ def vtx_sort_smooth(param, filtered_field,
     else: 
         x, y = 0, 0
 
-    # if normalised_cw:
-    #     x = (x-x[0])/(x[-1]-x[0])
     return sorted_pos, sorted_val, x, y
 
 def extrema(data, pos, type):
