@@ -1,7 +1,7 @@
 # Supplementary materials for *3wj article*
 
 ## About
-This repository gathers the code we use to generate and analyse the mechanical simulations presented in the article **Conserved mechanical hallmark guides four-way junction avoidance during plant cytokinesis.**
+This repository gathers the code we use to generate and analyse the mechanical simulations presented in the article **Conserved mechanical hallmark guides four-way junction avoidance during plant cytokinesis** by Elsa Gascon, Camila Goldy and co-workers.
 
 You will find, below, guidelines to install the code, download the raw data and rerun our simulations and analysis.
 
