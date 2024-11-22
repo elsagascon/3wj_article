@@ -1,0 +1,278 @@
+
+\section{Model description}
+
+\subsection{Geometrical simplification}
+The root cortex is a single layered tissue composed by staggered cell files arranged around the root main axis.
+
+As we were interested in the precise mechanical state of the cell wall around an existing tricellular junction, with sub-cellular resolution, we only considered structures composed by two adjacent staggered cell files, composed by a few cells.
+
+Furthermore, as the superposition of cross-sections parallel to the root axis suggests, panel A \& B in \cref{fig:tissue-geometry}; on such a small scale the influence of the circumferential curvature of the root can be neglected. We consequently simplified our modeling approach by considering two-dimensional numerical structures accounting for a cross-section of the structure in the circumferential tangent plane.
+
+To minimize as much as possible the influence of the boundaries of cropped structures, although those features several cells, we restricted our analysis to the stress pattern displayed on the central ones, panel C of \cref{fig:tissue-geometry}
+
+
+\begin{figure}[h!tbp]
+    \centering
+    \includegraphics[width=0.70\textwidth]{figs_simu/FigS1-geometry-rainbow.png}
+    \caption{\textbf{Model geometry mimics the lateral walls of root cortex cells}. A- 3D confocal acquisition of an entire root, fixed and stained with calcofluor B- Color code of 12 adjacent cortex stacks of confocal image shown in (A) (Fiji Spectrum Temporal-color code). C- Representative heatmap showing the strain distribution calculated in a loaded structure that mimics cell geometry in between two cortex cell files.}
+    \label{fig:tissue-geometry}
+\end{figure}
+
+\subsection{Cell wall rheological description}
+We modeled connected cell walls within a two-dimensional root circumferential section as a continuous, homogeneous and isotropic medium. The rheological response to mechanical loading of this continuum is assumed to be hyperelastic.
+
+Tissue relative deformations are quantified through a strain field noted $\strain$, defined as : 
+\begin{equation}
+    \strain = \frac{1}{2}(\boldsymbol{F}^{T}\boldsymbol{F}-\boldsymbol{I})
+    \label{eq:strain_def}
+\end{equation}
+With $\boldsymbol{F}$ the deformation gradient such as $\boldsymbol{F} = \boldsymbol{I} + \grad{\dsplcmt}$ and $\grad{\dsplcmt}$ the gradient of the displacement field.\\
+
+The elastic behavior of the material is formalized by the expression of a convex functional, relating the deformation field experienced by the material to a stored potential energy density, noted $\nrj$. For the sake of simplicity, we considered the very common and general Saint-Venant-Kirchhoff elastic potential given in \cref{eq:svk_nrj}. 
+\begin{equation}
+    \nrj = \lambda \tr{\strain^2} + \mu \tr{\strain}^2,
+    \label{eq:svk_nrj}
+\end{equation}
+
+where the two Lamé coefficients ($\lambda, \mu$) are functions of the Young's modulus ($\young$) and Poisson's ratio ($\poisson$), the two parameters accounting for the rheological properties of the cell walls within our approach. In the 2D, homogeneous and isotropic case these expressions read: $\lambda = \frac{\young}{(1-\poisson^2)}$ and $\mu = \frac{\poisson}{2 (1+\poisson)}$.
+\\
+A stress field, conjugate to the strain field, can be derived from this potential. In the present case, this derivation yields the well-known Hooke's law: 
+
+\begin{equation}
+    \stress = \frac{\partial \nrj}{\partial \strain} = \stiffness \colon \strain
+    \label{eq:elastic_stress}
+\end{equation}
+
+
+Where $\stiffness$ stands for the fourth-order stiffness tensor. Its coefficients are solely functions of $\young$ and $\mu$.
+
+\subsection{Tissue mechanical equilibrium}
+As growth  dynamics is slower than elastic relaxation, one can assume that cell walls are in a quasi-static state and stresses within these walls verify the mechanical equilibrium condition given in \cref{eq:mecha_equi}.
+
+\begin{equation}
+    \div{\stress}= \zeros \quad\text{on}\; \domain
+    \label{eq:mecha_equi}
+\end{equation}
+
+Additionally, we set the following boundary conditions on specific subdomains of the mesh boundary, see \cref{fig:BC}: 
+\begin{equation}
+    \begin{cases}
+        \stress\cdot \nrl = \frc & \quad\text{on}\; \bnd[N] \\
+        \dsplcmt = cste & \quad\text{on}\; \bnd[D1] \\
+        \dsplcmt = 2cste & \quad\text{on}\; \bnd[D2]
+    \end{cases}
+    \label{eq:bndcond}
+\end{equation}
+
+where $\frc$ are pressure forces applied  normally to the boundary. \newline
+
+The system composed by \cref{eq:strain_def,eq:svk_nrj,eq:elastic_stress,eq:mecha_equi,eq:bndcond} forms a Boundary Value Problem (BVP) on $\domain$. In order to compute the mechanical stress distribution within $\domain$, one needs to solve this BVP.
+\begin{figure}[h!tbp]
+    \centering
+    \includegraphics[scale=0.4]{figs_simu/FigS1-model_BC.png}
+    \caption{Scheme representative of the tissue mechanical equilibrium.}
+    \label{fig:BC}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Model implementation}
+
+The mechanical numerical model has been implemented using the python library BVPy \cite{Gacon2021}, a Finite Element library dedicated to plant tissue simulations and based on FEniCS \cite{Logg2012} and Gmsh \cite{Geuzaine2009}. The goal was to estimate, through the Finite Element Method (FEM), the solution of \cref{eq:strain_def,eq:svk_nrj,eq:elastic_stress,eq:mecha_equi,eq:bndcond} on piece-wise linear domains resembling root cortex 2D cross-sections. All simulations have been performed within Jupyter notebooks \cite{Kluyver2016}.\\
+Following the definition of any BVP and the requirements of FEMs, each simulation encompasses the following elements:
+\begin{itemize}
+    \item A piecewise linear domain $\domain$, formed by a simplicial (triangular in 2D) mesh.
+    \item A differential equation to solve \cref{eq:mecha_equi}, defined by its variational form.
+    \item Boundary conditions \cref{eq:bndcond}, specifying values of the sought field or its derivative on boundaries of the considered domain.
+\end{itemize}
+
+\subsection{Domain production}
+\subsubsection{Biologically pertinent 2D root cortex model}
+We first defined and generated meshed domains representing a idealized portion of a root cortex cross-section. This task was performed using the CSG functionalities of the BVPy library. The functions to generate these domains can be found in the \path{domain_generation.py} module on the git repository. \\
+
+
+The domain design was guided by several geometrical assumptions. In the entire tissue section, cell wall thickness was assumed homogeneous. The root cortex has a very stereotypical organization, almost all cells within one file are facing a cell in the neighboring file. Therefore we assumed that the corresponding cell walls are organized within two subdomains, connected by a junction.\\
+
+Geometrically, this organization can be described by two parameters: the ratio of the lengths of the 2 subdomains and the aperture angle of the junction: $\mathcal{R}_{cw} , \theta_{junction}$, see fig.2-(C,D) in the main text.\\
+
+Therefore, to study the influence of the relative position of cells to the stress field, the tissue structure was describe as a tissue composed of pentagonal cells with round edges and our "domain-generator" algorithm has been designed to use the following parameters as inputs: characteristic cell dimensions (length and width), the number of cell layers and cells per layer, the relative positioning of cell layers, the cell wall geometry and the 3WJ properties (angle and position). The generated meshes are described in \Cref{tab:artificial_mesh}.
+\begin{table}[ht]
+    \centering
+    \resizebox{.82\width}{!}{\input{artificial_mesh_infos}}
+    \caption{\textbf{Artificial mesh description.} All meshes were discretized in triangles using Delaunay's algorithm implemented in Fenics.}
+    \label{tab:artificial_mesh}
+\end{table}
+
+\subsubsection{2D root cortex dividing cell extracted from segmented data}
+To assess the relevance of our simulations campaign and especially the defined 2D tissue, we secondly generated meshes domains directly from the segmentation of 3D confocal acquisition of entire roots stained with calcofluor. The extracted meshes are described in \Cref{tab:real_mesh}.
+\begin{table}[ht]
+    \centering
+    \resizebox{.82\width}{!}{\input{real_mesh_infos}}
+    \caption{\textbf{Real mesh parameters description.} All meshes were discretized in triangles using Delaunay's algorithm implemented in \emph{FEniCS}.}
+    \label{tab:real_mesh}
+\end{table}
+
+The segmentations were generated applying a watershed algorithm \cite{Fernandez2010} on a 2D projection of all the cortex cell files of the meristematic area. Specific area were then extracted from this segmentation, around lateral walls next to dividing cells (i.e cells with an apparent cell plate). Using the \emph{CellComplex} library \cite{Cerutti2017}, we construct a graph on which a vertex represent a tricellular junction, an edge a connection between two adjacent cells and a polygon a cell. Lastly, this graph is triangularized using \emph{Gmsh} \cite{Geuzaine2009} and considering a constant cell wall thickness, see \cref{fig:segmented-mesh}.
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.38]{figs_simu/FigS2-segmented_root_pipeline.png}
+    \caption{\textbf{Pipeline for 2D meshes extraction from confocal root images.} (1) 3D stack of confocal acquisitions of root fixed and stained with calcofluor, (2) circumferential projection of the 3D stack at a radius corresponding to the cortex layer, (3) segmentation of the extracted intensity image and crop selection around lateral walls surrounding a dividing cell, (4) polygonal mesh generation from segmented crop, (5) triangularization of the polygonal mesh with an homogeneous cell wall thickness.}
+    \label{fig:segmented-mesh}
+\end{figure}
+
+\subsection{Boundary conditions}
+We formulated classic Dirichlet and Neumann boundary conditions on the various marges of the considered meshes, see \cref{fig:BC}.
+
+\begin{itemize}
+    \item \textit{Inner boundaries}, at the interface between the cytosolic compartments and the cell wall, supporting inward forces due to the pressure induced loading of the structure. 
+     \item \textit{Apico-basal outer boundaries}, implemented with Dirichlet boundary conditions with a fixed value on the axial direction and consequently accounting for tissue continuity.
+     \item \textit{Lateral outer boundaries}, implemented with Dirichlet boundary conditions fixing, in the transverse axis, a value twice higher than for the apico-basal boundaries accounting for tissue stress driven by the root shape. 
+\end{itemize}
+
+\subsection{Variational form}
+
+As previously mentioned, our modeling approach is based on an homogeneous, isotropic Saint-Venant-Kirchhoff elastic potential. The variational formulation of this classic rheological behavior, directly available  within the BVPy library, is parameterized by two variables: the Young's modulus and the Poisson's ratio.
+
+\subsection{Solver}
+Once a meshed domain, boundary conditions and a specific variational form are specified, the implemented BVP can be solved. To that end, we used the default linear solver\footnote{Defined solver parameters:  'krylov$\_$solver': ('absolute$\_$tolerance': 1E-13, 'relative$\_$tolerance': 1E-12, 'maximum$\_$iterations': 1000, 'error$\_$on$\_$nonconvergence': True), 'preconditioner': 'default', 'linear$\_$solver': 'superlu',  'maximum$\_$iterations': 1000, 'line$\_$search': 'basic', 'absolute$\_$tolerance': 1e-9, 'relative$\_$tolerance': 1e-9,'report': True} from BVPy, inherited from the FEniCS library.
+
+\subsection{Code availability}
+All the developed code has been versioned, using the version control system Git and hosted on the INRIA Gitlab server. All notebooks and modules developed for this study, see \cref{fig:simu-wrkflow}, can be freely accessed through  \href{https://gitlab.inria.fr/mosaic/publications/3wj_article}{\bf{this repository}}, where the interested reader will find instructions to install and run all our simulations.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Simulation campaign}
+
+\subsection{Strategy}
+The model thereby designed aims to simulate and describe the mechanical tension distribution within the cell wall with a subcellular resolution. The model is meant to access the emergent tension distribution properties through a extensive dimensional analysis. 
+
+\subsection{Parameter selection}
+As previously mentioned, the cortex tissue organization can be described by two local parameters : the length ratio $\mathcal{R}_{cw}$ and the tricellular junction aperture angle $\theta_{junction}$. In order to assess their influence on the deformation, we implemented a function which enables the modification of key parameters in the simulations. The goal was to define the tissue and its pressure loading with fixed parameters and to decipher by sets of simulations, their significance. We therefore investigated the behavior of the BVP defined by \cref{eq:bndcond,eq:elastic_stress,eq:strain_def,eq:svk_nrj,eq:mecha_equi} for a wide range of parameter values, see \cref{tab:model-param}. In this table, the reference value were calculated from our dataset of fixed roots. The corresponding meshes are described in \cref{tab:artificial_mesh}.
+\begin{table}[ht]
+    \centering
+    \footnotesize
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline 
+        Type & Name & Ref. value & Unit & Explored values \\
+       
+        \hline\hline
+        & Cell width & 4 & $\mu m$ & -\\
+        \cline{2-5}
+        & 3WJ relative pos. & 37.5 & $\%$ & 30, 33.3, 42.9, 50\\
+        \cline{2-5}
+        Geometry & Nb cell per layer & 4 & n.u. & -\\
+        \cline{2-5}
+        & Nb of layers & 2 & n.u. & -\\
+        \cline{2-5}
+        & Wall thickness & .05 & $\mu m$ & .05, .1, .2\\
+        \cline{2-5}
+        & Corner radius & .05 & $\mu m$ & .1, .2, .3, .4\\
+        \cline{2-5}
+        & Junction angle & 132 & deg & 116, 148, 164, 180\\
+        
+        \hline \hline
+        & Young's modulus & 1000 & $MPa$ & - \\
+        \cline{2-5}
+        Mechanics & Poisson's ratio & .5 & $MPa$ & - \\
+        \cline{2-5}
+        & Cytosolic pressure & .04 & $MPa$ & - \\
+        \cline{2-5}
+        & Tension & .02 & $MPa$ & - \\
+        
+         \hline \hline
+        Domain & Resolution & .015 & $\mu m$ & .01, .02, .03 \\
+        \hline 
+    \end{tabular}
+
+    \caption{Model parameters.}
+    \label{tab:model-param}
+\end{table}
+
+The variation of the ratio $\mathcal{R}_{cw}$ showed that the energy distribution follows the tricellular junction position and that a minima is present close to the junction, at a position independent of the cell total length. On the contrary, the position of the energy minima slightly moves away when the angle $\theta_{junction}$ closes. Therefore, the minima of energy provides a geometrical cue on the cell geometry, specially the tricellular junction position, see \Cref{fig:geom-nrj}. \\
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.75\textwidth} %.51
+        \centering
+        \includegraphics[scale=0.3]{figs_simu/energy_length_ratio.png}
+        \caption{$\mathcal{R}_{cw}$}
+    \end{subfigure}
+
+    
+    \begin{subfigure}[b]{0.75\textwidth} %.48
+        \centering
+        \includegraphics[scale=0.3]{figs_simu/energy_theta_junction.png}
+        \caption{$\theta_{junction}$}
+    \end{subfigure}
+    \caption{\textbf{Influence of the tissue geometry on the relative energy}. Gray and blue areas figure the positions of walls and existing junctions. In dashed grey the energy profile of the mean cell is depicted.}
+    \label{fig:geom-nrj}
+\end{figure}
+
+\subsection{Validation}
+In order to assess the relevance of our simulation campaign, we decipher the influence of the mesh quality and resolution on the deformation field. To do so we modified successively the triangle size as shown in \Cref{fig:mesh-resolution}.
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.2\textwidth}
+    \centering
+        \includegraphics[width=1.3\textwidth]{figs_simu/Heatmaps.png}
+        \caption{}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.78\textwidth}
+        \centering
+        \includegraphics[width=0.7\textwidth]{figs_simu/extrema_energy_mesh_resolution.png}
+        \caption{}
+        \vspace{-1.5em} 
+        \centering
+        \includegraphics[width=0.95\textwidth]{figs_simu/energy_mesh_resolution.png}
+        \caption{}
+    \end{subfigure}
+    \caption{\textbf{Influence of the mesh resolution on the relative energy}. (A) Views of domain discretization. (C) Energy according to prescribed triangle size. Value relative to the long lateral wall length ($L_{L}$). (B) Evolution of the position of the compression pic (shown in C) according to triangle size. $\Delta$ is the distance of the compression pic to the junction position, relatively to $L_{L}$. The colormap of the dots corresponds to the amplitude of the energy (relatively to the mean energy of the mean cell). The horizontal line depict the position of the junction and the blue squares the thickness of the cell wall of the given structure.}
+    \label{fig:mesh-resolution}
+\end{figure}
+
+\subsection{Post-processing}
+As mentioned in the model description, we aimed to study the tissue deformation at a subcellular scale at the vicinity of a junction. To do so, we filtered the deformation field according to its position along the lateral wall. The strain and stress were then projected on the cell wall and the output signal was then smoothed using a Gaussian filter as shown in \Cref{fig:lateral-cw}. 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=.99\linewidth]{figs_simu/energy_lateral_cw_all.png}
+    \caption{\textbf{Potential energy distribution within the central wall}. The original and smoothed signal are depicted. Gray and blue zones figure respectively the positions of cell walls and the existing cell junction.}
+    \label{fig:lateral-cw}
+\end{figure}
+
+To complete the result analysis, we displayed the different components of the elastic potential, meaning the stretching energies in both parallel and orthogonal directions to the wall surface and its shear component (\Cref{fig:nrj-components}).
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \includegraphics[width=0.55\textwidth]{figs_simu/tangent_a132_p10_t0.15_hyperelastic.png}
+        \caption{Tangent component}
+    \end{subfigure}
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \includegraphics[width=0.55\textwidth]{figs_simu/orthogonal_a132_p10_t0.15_hyperelastic.png}
+        \caption{Orthogonal component}
+    \end{subfigure}
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \includegraphics[width=0.55\textwidth]{figs_simu/shear_a132_p10_t0.15_hyperelastic.png}
+        \caption{Shear component}
+    \end{subfigure}
+    \caption{\textbf{Components of the smoothed elastic energy distribution within the central wall}. The values has been normalized by the average value of the total elastic energy.}
+    \label{fig:nrj-components}
+\end{figure}
+
+\subsection{Workflow}
+In order to ease the management of the parameter space exploration, the instantiation and parameter selection of our simulations have been wrapped into specific functions gathered within the \path{parameter_space_exploration.py} module. The post-processing tools developed to analyze the simulation outputs are gathered within the \path{result_analysis.py} module. Finally, the figures and plots were generated using the methods gathered in the module \path{visu.py}, see \cref{fig:simu-wrkflow}. 
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\textwidth]{figs_simu/simu_workflow.png}
+    \caption{\textbf{Mechanical simulations workflow.} The data, scripts and notebooks are available within \href{https://gitlab.inria.fr/mosaic/publications/3wj_article}{the git repository}. }
+    \label{fig:simu-wrkflow}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

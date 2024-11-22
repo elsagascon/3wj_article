@@ -1,0 +1,87 @@
+\section{Statistical analysis of bias in junction location}
+
+This part is dedicated to the statistical analysis of junction positions, with no connection to the modeling and simulation issues addressed in the previous sections of this document.
+
+\subsection{Method}
+
+The data in Tables S13 and S14 are made up of short and long length measurements for various species: \textit{A.\,thaliana}, \textit{N.\,benthamiana}, \textit{Petunia}, and \textit{N.\,tabacum}. For each, when we look at these two populations (short and long lengths) separately, we can see a significant difference (see below). However, the way in which the data was collected, i.e., recording the associated short and long lengths for each junction, induces a sorting bias that alone can explain this difference. The aim of this section is to eliminate the hypothesis of a sorting bias and to quantify, with respect to the symmetrical case, the difference between the two populations.
+
+\medskip
+
+For each species, we denote $(s_i,l_i)_{1\leq i\leq n}$ the available data, where $s$ stands for short length and $l$ for long length. These data are randomly mixed to form a single vector of size $2n$, denoted $(x_i)_{1\leq i\leq 2n}$. We separate this vector using a sorting algorithm only: for each pair $(x_i,x_{i+1})$, $i$ odd between $1$ and $2n$, we set $\tilde{s}_i = \min(x_i,x_{i+1})$ and $\tilde{l}_i = \max(x_i,x_{i+1})$. In that way, we create new data that, when aggregated, follow the same distribution as the original data. However, the difference between population $\tilde{s}$ and population $\tilde{l}$ is due solely to a sorting bias.
+
+\medskip
+
+In order to test the hypothesis of a sorting bias in the original data, the idea is then to compare the distribution of the pair $(\tilde{s},\tilde{l})$ (modeling the sorting bias) with the observed data $(s,l)$. For this purpose, we are interested in comparing the value $\delta = \overline{l}-\overline{s}$ measured from the data and the distribution of $\tilde{\delta} = \overline{\tilde{l}} - \overline{\tilde{s}}$. More precisely, we test the sorting bias by calculating its $p$-value as an estimation of the probability $\mathbb{P}(\delta>\tilde{\delta})$. In practice, this probability is estimated from 200 independent replicated generations of $(\tilde{s},\tilde{l})$.
+
+\medskip
+
+If we eliminate the sorting bias ($p$-value less than a critical threshold), we can ask how different the two populations $s$ and $l$ are. To do this, we propose to compare them with the symmetrical case. First, we reconstruct an estimate of the size of cell $i$ as follows: $c_i = s_i+l_i$. In the symmetrical case, the junction is at $0.5c_i$; if there is a bias, the junction is at $c_i(0.5-b)$, with $b$ between $0$ and $0.5$. For any value of the bias $b$, we can simulate a new data set as follows: for each $i$, we draw $r_i$ according to the normal distribution of mean $0.5-b$ and standard deviation $0.1$ (chosen to reproduce the variability of the two subpopulations), conditional on being between $0$ and $1$; then $\hat{s}_i = r_i c_i$ and $\hat{l}_i = (1-r_i) c_i$. The new data set is comparable to the original one: same size and, for any $i$, $s_i+l_i = \hat{s}_i+\hat{l}_i$. However, the difference between the two populations can be more or less pronounced in $(\hat{s},\hat{l})$, of course depending on the value of the bias $b$.
+
+\medskip
+
+We propose to estimate the bias $b$ (with respect to the symmetrical case) of the data $(s,l)$ by looking for the value of $b$ that reproduces on average the observed deviation $\delta = \overline{l}-\overline{s}$. To do this, we seek to minimize the function $b\mapsto |\delta - \mathbb{E}[\hat{\delta}]|$, where $\hat{\delta} = \overline{\hat{l}}-\overline{\hat{s}}$ implicitly depends on $b$ as indicated above. In practice, the mean of $\hat{\delta}$ is estimated from 200 independent replications, while the optimization on $b$ is performed along the grid $\{0.05 + 0.0025 k\,:\,0\leq k\leq 140\}$, i.e., for a junction location between $10\%$ ($b=0.4$) and $45\%$ ($b=0.05$) of the size of the cell.
+
+\medskip
+
+Below, we present the results obtained on the different data sets considered in this study.
+
+\subsection{Detailed results}
+
+Figure~\ref{fig:stat:1} presents, for the four species under consideration, the distribution of the aggregated data (histogram) and the plot of the lengths as a function of the measurement index (beginning with short lengths then long lengths) together with the $95\%$ confidence intervals. Confidence intervals do not intersect, establishing \textbf{a significant difference between the populations of short and long lengths}. This can be confirmed by Welch two-sample t-tests: all of them achieve negligible $p$-values. We obtain similar results when studying wild type and mutant trm678 of \textit{A.\,thaliana} (see Figure~\ref{fig:stat:2}).
+
+
+\begin{figure}[t]
+	\centering
+        \includegraphics[height=4cm]{figs_stat/1/data_ar} \qquad \includegraphics[height=4cm]{figs_stat/1/data_be} \\
+        \includegraphics[height=4cm]{figs_stat/1/data_pe} \qquad \includegraphics[height=4cm]{figs_stat/1/data_ta} \\
+    \caption{Distribution of aggregated data (histogram) and plot of short and long lengths together with $95\%$ confidence intervals of the mean of each subpopulation (horizontal red lines) for \textit{A.\,thaliana}, \textit{N.\,benthamiana}, \textit{Petunia}, and \textit{N.\,tabacum}.}
+    \label{fig:stat:1}
+\end{figure}
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[height=4cm]{figs_stat/2/data_wt}\qquad
+        \includegraphics[height=4cm]{figs_stat/2/data_trm}
+    \caption{Distribution of aggregated data (histogram) and plot of short and long lengths together with $95\%$ confidence intervals of the mean of each subpopulation (horizontal red lines) for wild type and mutant trm678 of \textit{A.\,thaliana}.}
+    \label{fig:stat:2}
+\end{figure}
+
+\medskip
+
+We now want to know whether the hypothesis of sorting bias can be excluded. To this end, we apply the method described above. Figure~\ref{fig:stat:3} gives, for the four species \textit{A.\,thaliana}, \textit{N.\,benthamiana}, \textit{Petunia}, and \textit{N.\,tabacum}, the distribution of $\tilde{\delta}$ (modeling the difference between short and long lengths through a sorting algorithm) and how the observed difference $\delta$ compares with it. Figure~\ref{fig:stat:4} presents the same results for wild type and mutant trm678 of \textit{A.\,thaliana} only. For each, the observed difference $\delta$ is outside the support of $\tilde{\delta}$, making \textbf{the explanation of the difference between short and long lengths by a sorting bias very unlikely} (estimated $p$-value less than 5\textperthousand~for the six considered cases).
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[height=7cm]{figs_stat/1/sorting_bias}
+	\caption{Distribution of difference $\tilde{\delta}$ simulated from the original data using a sorting algorithm (histogram) and observed difference $\delta$ (vertical red line) for \textit{A.\,thaliana}, \textit{N.\,benthamiana}, \textit{Petunia}, and \textit{N.\,tabacum}.}
+	\label{fig:stat:3}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+ \includegraphics[height=5cm]{figs_stat/2/sorting_bias}
+	\caption{Distribution of difference $\tilde{\delta}$ simulated from the original data using a sorting algorithm (histogram) and observed difference $\delta$ (vertical red line) for wild type and mutant trm678 of \textit{A.\,thaliana}.}
+ 	\label{fig:stat:4}
+ \end{figure}
+
+\medskip
+
+Finally, we seek to quantify the difference between short and long lengths in the form of a bias with respect to the symmetrical case. For each species, we estimate the bias that best reproduces (in the sense of the method described above) the observed difference. In addition, we compare, in terms of difference between short and long lengths, the distribution of simulated data with measurements, i.e., we look at how the observed difference $\delta$ compares with the $\hat{\delta}$ distribution obtained with this optimal bias. Results are given in Figure~\ref{fig:stat:5} for \textit{A.\,thaliana}, \textit{N.\,benthamiana}, \textit{Petunia}, and \textit{N.\,tabacum}, and in Figure~\ref{fig:stat:6} for wild type and mutant trm678 of \textit{A.\,thaliana}. It should be noted that, after estimating the bias, \textbf{the junction location model reproduces the observed data}.  Interestingly, all the estimated biases lie in $0.1225$ and $0.165$, i.e., \textbf{a junction located approximately at one third of the cell size} (between $0.335$ and $0.3775$).
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[height=7cm]{figs_stat/1/biases}
+	\caption{Distribution of difference $\hat{\delta}$ simulated via random junction locations (approximately Gaussian with mean $0.5-\text{bias}$ and standard deviation $0.1$) (histogram) and observed difference $\delta$ (vertical red line) for \textit{A.\,thaliana}, \textit{N.\,benthamiana}, \textit{Petunia}, and \textit{N.\,tabacum}.}
+	\label{fig:stat:5}
+\end{figure}
+
+
+\begin{figure}[ht]
+\centering
+ \includegraphics[height=5cm]{figs_stat/2/biases}
+	\caption{Distribution of difference $\hat{\delta}$ simulated via random junction locations (approximately Gaussian with mean $0.5-\text{bias}$ and standard deviation $0.1$) (histogram) and observed difference $\delta$ (vertical red line) for wild type and mutant trm678 of \textit{A.\,thaliana}.}
+ \label{fig:stat:6}
+ \end{figure}
+ 
+ \clearpage

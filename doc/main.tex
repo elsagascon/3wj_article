@@ -1,0 +1,82 @@
+\documentclass{article}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%       SET UP       %%%%%%%%%%
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor} % useful for comments.
+\usepackage{amsmath, amstext, amsfonts, amssymb, amsthm}
+\usepackage{cleveref}
+\usepackage{graphicx} % Required for inserting images
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{url}
+\setlength{\heavyrulewidth}{.5pt}
+
+% Variables
+% -- mechanics
+\newcommand{\dsplcmt}{\boldsymbol{u}}
+\newcommand{\strain}{\boldsymbol{E}}%{\varepsilon}}
+\newcommand{\stress}{\boldsymbol{\sigma}}
+\newcommand{\frc}{\boldsymbol{f}_{\text{P}}}
+
+\newcommand{\nrj}{\mathcal{E}}
+
+\newcommand{\stiffness}{\mathbb{H}}
+\newcommand{\young}{Y}
+\newcommand{\poisson}{\nu}
+
+% -- math operators
+\newcommand{\grad}[1]{\boldsymbol{\nabla}(#1)}
+\renewcommand{\div}[1]{\boldsymbol{\nabla} \cdot #1 }
+\newcommand{\tr}[1]{\text{tr}(#1)}
+
+% -- geometry
+\newcommand{\nrl}{\hat{\boldsymbol{n}}}
+\newcommand{\domain}{\Omega}
+\newcommand{\bnd}[1][]{\partial\Omega_{#1}}
+
+% -- misc
+\newcommand{\zeros}{\boldsymbol{0}}
+
+\newcommand{\oa}[1]{\textcolor{blue}{\textbf{Rmk by OA:} #1}}
+\newcommand{\eg}[1]{\textcolor{orange}{\textbf{Rmk by Elsa:} #1}}
+
+% -- Change table and figure numbering
+\setcounter{table}{4}
+\renewcommand{\thetable}{S$\arabic{table}$}
+\renewcommand{\thefigure}{S$\arabic{figure}$}
+
+\usepackage{fullpage}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\title{Supplementary information}
+\author{Elsa Gascon, Romain Aza\"{\i}s, Olivier Ali}
+\date{November 2024}
+
+\begin{document}
+
+\maketitle
+
+This document gathers a detailed description of our modeling strategy as well as its numerical implementation. It also presents minutely the statistical analysis developed to study the bias in junction locations.
+
+
+\tableofcontents
+\clearpage
+
+\input{simu.tex}
+\clearpage
+\input{stat.tex}
+
+\newpage
+
+\bibliographystyle{plain}
+\bibliography{biblio}
+
+\end{document}
