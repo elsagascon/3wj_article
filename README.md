@@ -1,17 +1,19 @@
 # Supplementary materials for the article *"Conserved mechanical hallmark guides four-way junction avoidance during plant cytokinesis"*
 
 ## About
-This repository gathers the code we use to generate and analyse the mechanical simulations presented in the article **Conserved mechanical hallmark guides four-way junction avoidance during plant cytokinesis** by Elsa Gascon, Camila Goldy and co-workers.
+This repository gathers supplementary informations about the mechanical simulations and the data statistical analysis presented  in the article **Conserved mechanical hallmark guides four-way junction avoidance during plant cytokinesis** by Elsa Gascon, Camila Goldy and co-workers.
 
 You will find, below, guidelines to install the code, download the raw data and rerun our simulations and analysis.
 
-### Authors
-- Of the paper and the work:
-  - Elsa Gascon ([main contributor](elsa.gascon@inria.fr))
-  - Olivier Ali ([corresponding](olivier.ali@inria.fr))
-- Of this repository specifically:
-  - Elsa Gascon ([main contributor](elsa.gascon@inria.fr))
-  - Olivier Ali ([contact](olivier.ali@inria.fr))
+### Content of this repository
+
+* The `src/` modules contains the notebooks and python scripts we used to generate and analyse the numerical mechanical simulations.
+* The `doc/` modules contains the raw `.tex` data to generate the supplementary material describing our approach.
+
+### Authors of this repository
+- Elsa Gascon ([main contributor](elsa.gascon@inria.fr))
+- Romain Azaïs ([contributor](romain.azais@inria.fr))
+- Olivier Ali ([corresponding](olivier.ali@inria.fr))
 
 ### Main dependencies
 - numpy
