@@ -7,7 +7,8 @@ You will find, below, guidelines to install the code, download the raw data and 
 
 ### Content of this repository
 
-* The `src/` modules contains the notebooks and python scripts we used to generate and analyse the numerical mechanical simulations.
+* The `src/simu/` modules contains the notebooks and python scripts we used to generate and analyse the numerical mechanical simulations.
+* The `src/stat/` modules contains `R` scripts required to generate the statistical analysis of the data about location biais of the newly formed junction position.
 * The `doc/` modules contains the raw `.tex` data to generate the supplementary material describing our approach.
 
 ### Authors of this repository
@@ -42,7 +43,7 @@ Once `conda` is installed on your computer, run the following lines to clone thi
     $: conda env create -f environment.yml -n 3wj
     $: conda activate 3wj
 
-### Data !! To check !!
+### Data
 Once the code has been fetched from the repository and the conda environment is set, you need to download the data sets on which the various pieces of code run. This data set is freely available online, you can find the repository [here](https://entrepot.recherche.data.gouv.fr/dataverse/3WJ).
 
 To download it directly in the right place:
