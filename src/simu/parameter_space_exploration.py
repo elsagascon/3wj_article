@@ -286,7 +286,7 @@ def parameter_space_exploration_loading(mechanical_parameters, small_deformation
             parameter = {key: val}
             
             # Tissue generation
-            tissue = set_mesh(parameter=[])
+            tissue = set_mesh(parameter={})
             
             # Variational form instanciation
             young = parameter.get('young', 1000)
@@ -301,6 +301,15 @@ def parameter_space_exploration_loading(mechanical_parameters, small_deformation
                                                     poisson=poisson,
                                                     source=[0, 0],
                                                     plane_stress=True)
+            
+            tension = parameter.get('tension',0.15)
+            pressure = parameter.get('pressure',10)
+            stretching = set_bvproblem(tissue, elastic_response, 
+                                       pressure=pressure, tension=tension)
+            stretching.info()
+            
+            """
+            elastic_problem.solve(**SOLVER_PARAMETERS)
             # Boundary conditions 
             ## Boudaries definition
             xmax_t = tissue.mesh.coordinates()[:, 0].max()
@@ -339,12 +348,11 @@ def parameter_space_exploration_loading(mechanical_parameters, small_deformation
             # Problem assembly and resolution
             stretching = BVP(tissue, elastic_response, traction)
             # stretching.info()
-            
+            """
             stretching.solve(**SOLVER_PARAMETERS)
             
             # Result visualization
             if show_results:
-                set_renderer('notebook')
                 plot(stretching.solution, size=3)
 
             # Computing fields of interest

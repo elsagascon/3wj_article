@@ -399,11 +399,11 @@ def field_projection(fenics_vtx, junction_coord, resolution, precision=0):
             if isinstance(c[j+1][0], float):
                 vtx_uu, vtx_uv, vtx_vv, wrk, strss = [], [], [], [], []
                 position, mid_strain = fenics_vtx['strain'].geometric_filter(axe='x', threshold=[c[j][0], c[j+1][0]],
-                                                            comparator=['>=', '<='],
-                                                            return_position=True)
+                                                                             comparator=['>=', '<='],
+                                                                             return_position=True)
                 _, mid_stress = fenics_vtx['stress'].geometric_filter(axe='x', threshold=[c[j][0], c[j+1][0]],
-                                                        comparator=['>=', '<='],
-                                                        return_position=True)
+                                                                      comparator=['>=', '<='],
+                                                                      return_position=True)
                 
                 for pos, strn, strs in zip(position, mid_strain, mid_stress):
                     y_wall = c[j][1] + (c[j+1][1]-c[j][1])/(c[j+1][0]-c[j][0])*(pos[0]-c[j][0]) +precision

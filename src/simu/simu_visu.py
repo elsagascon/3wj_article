@@ -226,12 +226,12 @@ def graph_formatting(x, x_junction, parameters, ax,
                         xy=(x_junction+scale_x/2, bottom+0.32*scale_y), 
                         xytext=(x_junction+scale_x/2, bottom+0.32*scale_y), fontsize=18)
             ax.annotate("", color='black',
-                        xy=(x[0]+parameters['cw_thickness']/2, bottom+0.5*scale_y), 
-                        xytext=(x_junction-parameters['cw_thickness']/2, bottom+0.5*scale_y), fontsize=20,
+                        xy=(x[0]+parameters['cw_thickness']/2, bottom+0.25*scale_y), 
+                        xytext=(x_junction-parameters['cw_thickness']/2, bottom+0.25*scale_y), fontsize=20,
                         arrowprops=dict(arrowstyle="<->", color='black'))
             ax.annotate("L$_{S}$", color='black', 
-                        xy=(x[0]+0.57, bottom+0.57*scale_y), 
-                        xytext=(x[0]+scale_x/2, bottom+0.57*scale_y), fontsize=18)
+                        xy=(x[0]+0.57, bottom+0.32*scale_y), 
+                        xytext=(x[0]+scale_x/2, bottom+0.32*scale_y), fontsize=18)
 
 def display_lateral_walls_strain(vtx, junction_coord, component, cplate=0., 
                                  smoothing_width=32, cw=0.08, original=True,
