@@ -39,7 +39,7 @@ Once `conda` is installed on your computer, run the following lines to clone thi
 
 
     $: git clone https://gitlab.inria.fr/mosaic/publications/3wj_article.git
-    $: cd 3wj_supp
+    $: cd 3wj_article
     $: conda env create -f environment.yml -n 3wj
     $: conda activate 3wj
 
