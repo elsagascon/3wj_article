@@ -266,8 +266,26 @@ for (s in species){
 }
 
 ######################################################################
+
+par(mfrow=c(1,1),cex=1.25)
+ci = 0
+for (s in species){
+  ci = ci + 1
+  ratio_s = dat_t$short[dat_t$species == s] / (dat_t$short[dat_t$species == s] + dat_t$long[dat_t$species == s])
+  if (ci == 1){
+    boxplot(ratio_s,add=FALSE,at=ci,xlim=c(0.5,4.5),col='white',ylim=c(0,0.5),ylab='Ratio')
+  } else {
+    boxplot(ratio_s,add=TRUE,at=ci,col='white')
+  }
+}
+abline(h=0.5-0.1375,col='red',lwd=2)
+abline(h=0.5-0.165,col='red',lwd=2)
+axis(1, at=1:length(species), labels=species)
+
+######################################################################
 # examples
 
+par(mfrow=c(2,2),cex=1.25)
 resampling_with_bias("A.thaliana" , 0.1375 , 1 , TRUE)
 resampling_with_bias("N.benthamiana" , 0.165 , 1 , TRUE)
 resampling_with_bias("Petunia" , 0.1575 , 1 , TRUE)

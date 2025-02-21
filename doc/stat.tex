@@ -67,21 +67,35 @@ We now want to know whether the hypothesis of sorting bias can be excluded. To t
 
 \medskip
 
-Finally, we seek to quantify the difference between short and long lengths in the form of a bias with respect to the symmetrical case. For each species, we estimate the bias that best reproduces (in the sense of the method described above) the observed difference. In addition, we compare, in terms of difference between short and long lengths, the distribution of simulated data with measurements, i.e., we look at how the observed difference $\delta$ compares with the $\hat{\delta}$ distribution obtained with this optimal bias. Results are given in Figure~\ref{fig:stat:5} for \textit{A.\,thaliana}, \textit{N.\,benthamiana}, \textit{Petunia}, and \textit{N.\,tabacum}, and in Figure~\ref{fig:stat:6} for wild type and mutant trm678 of \textit{A.\,thaliana}. It should be noted that, after estimating the bias, \textbf{the junction location model reproduces the observed data}.  Interestingly, all the estimated biases lie in $0.1225$ and $0.165$, i.e., \textbf{a junction located approximately at one third of the cell size} (between $0.335$ and $0.3775$).
+Finally, we seek to quantify the difference between short and long lengths in the form of a bias with respect to the symmetrical case. For each species, we estimate the bias that best reproduces (in the sense of the method described above) the observed difference. In addition, we compare, in terms of difference between short and long lengths, the distribution of simulated data with measurements, i.e., we look at how the observed difference $\delta$ compares with the $\hat{\delta}$ distribution obtained with this optimal bias. Results are given in Figure~\ref{fig:stat:5}\,(a) for \textit{A.\,thaliana}, \textit{N.\,benthamiana}, \textit{Petunia}, and \textit{N.\,tabacum}, and in Figure~\ref{fig:stat:6}\,(a) for wild type and mutant trm678 of \textit{A.\,thaliana}. It should be noted that, after estimating the bias, \textbf{the junction location model reproduces the observed data}.  Interestingly, all the estimated biases lie in $0.1225$ and $0.165$, i.e., \textbf{a junction located approximately at one third of the cell size} (between $0.335$ and $0.3775$). Additionally, the estimated relative junction locations are consistent with the distribution of ratios made of short over total lengths, where the total length is estimated as the sum of short and long lengths, presented as boxplots in Figures~\ref{fig:stat:5}\,(b) and \ref{fig:stat:6}\,(b). This indicates that the model coincides with the raw data.
 
 \begin{figure}[ht]
 	\centering
-	\includegraphics[height=7cm]{figs_stat/1/biases}
-	\caption{Distribution of difference $\hat{\delta}$ simulated via random junction locations (approximately Gaussian with mean $0.5-\text{bias}$ and standard deviation $0.1$) (histogram) and observed difference $\delta$ (vertical red line) for \textit{A.\,thaliana}, \textit{N.\,benthamiana}, \textit{Petunia}, and \textit{N.\,tabacum}.}
+	\begin{subfigure}[b]{\textwidth}\centering
+	\includegraphics[height=5cm]{figs_stat/1/biases}
+        \caption{Distribution of difference $\hat{\delta}$.}
+        \end{subfigure}
+	\begin{subfigure}[b]{\textwidth}\centering
+	\includegraphics[height=5cm]{figs_stat/1/ratios_3wj_all_species}
+	\caption{Boxplot of ratios.}
+        \end{subfigure}
+	\caption{\textbf{(a)} Distribution of difference $\hat{\delta}$ simulated via random junction locations (approximately Gaussian with mean $0.5-\text{bias}$ and standard deviation $0.1$) (histogram) and observed difference $\delta$ (vertical red line) for \textit{A.\,thaliana}, \textit{N.\,benthamiana}, \textit{Petunia}, and \textit{N.\,tabacum}. \textbf{(b)} Boxplots of ratios of short over total lengths for the four species compared with maximum ($0.3625$) and minimum ($0.335$) estimated junction locations relatively to the cell size (horizontal red lines).}
 	\label{fig:stat:5}
 \end{figure}
 
 
 \begin{figure}[ht]
-\centering
- \includegraphics[height=5cm]{figs_stat/2/biases}
-	\caption{Distribution of difference $\hat{\delta}$ simulated via random junction locations (approximately Gaussian with mean $0.5-\text{bias}$ and standard deviation $0.1$) (histogram) and observed difference $\delta$ (vertical red line) for wild type and mutant trm678 of \textit{A.\,thaliana}.}
- \label{fig:stat:6}
- \end{figure}
+	\centering
+	\begin{subfigure}[b]{\textwidth}\centering
+	\includegraphics[height=5cm]{figs_stat/2/biases}
+        \caption{Distribution of difference $\hat{\delta}$.}
+        \end{subfigure}
+	\begin{subfigure}[b]{\textwidth}\centering
+	\includegraphics[height=5cm]{figs_stat/2/ratios_3wj_colvstrm}
+	\caption{Boxplot of ratios.}
+        \end{subfigure}
+	\caption{\textbf{(a)} Distribution of difference $\hat{\delta}$ simulated via random junction locations (approximately Gaussian with mean $0.5-\text{bias}$ and standard deviation $0.1$) (histogram) and observed difference $\delta$ (vertical red line) for wild type and mutant trm678 of \textit{A.\,thaliana}. \textbf{(b)} Boxplots of ratios of short over total lengths for wild type and mutant compared with maximum ($0.3775$) and minimum ($0.3625$) estimated junction locations relatively to the cell size (horizontal red lines).}
+	\label{fig:stat:6}
+\end{figure}
  
  \clearpage
