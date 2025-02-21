@@ -47,10 +47,13 @@
 
 % -- Change table and figure numbering
 \setcounter{table}{4}
+
 \renewcommand{\thetable}{S$\arabic{table}$}
 \renewcommand{\thefigure}{S$\arabic{figure}$}
 
 \usepackage{fullpage}
+\newcommand{\resetfigurecount}[1]{\setcounter{figure}{#1}}
+\newcommand{\resettablecount}[1]{\setcounter{table}{#1}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -69,9 +72,11 @@ This document gathers a detailed description of our modeling strategy as well as
 
 \tableofcontents
 \clearpage
-
+\resetfigurecount{1}
 \input{simu.tex}
 \clearpage
+
+\resetfigurecount{12}
 \input{stat.tex}
 
 \newpage
