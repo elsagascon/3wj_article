@@ -177,18 +177,18 @@ def graph_formatting(x, x_junction, parameters, ax,
     xlabel = kwargs.get('xlabel', 'x (A.U)')
     ylabel = kwargs.get('ylabel', 'Vector field (%)')
     
-    ax.set_xlabel(xlabel, fontsize=25)
-    ax.set_ylabel(ylabel, fontsize=25)
+    ax.set_xlabel(xlabel, fontsize=32)
+    ax.set_ylabel(ylabel, fontsize=32)
     ax.set_title(title, fontsize=25)
     
     if show_leg==True:
         leg_title = kwargs.get('leg_title', '')
         leg_pos = kwargs.get('leg_pos', 'lower right')
-        leg = ax.legend(fontsize=15, loc=leg_pos)
-        leg.set_title(leg_title, prop={'size':15})
+        leg = ax.legend(fontsize=20, loc=leg_pos)
+        leg.set_title(leg_title, prop={'size':20})
 
-    ax.tick_params(axis='x', labelsize=18)
-    ax.tick_params(axis='y', labelsize=18)
+    ax.tick_params(axis='x', labelsize=22)
+    ax.tick_params(axis='y', labelsize=22)
     ax.grid(True)
     
     if cell_walls == True :
